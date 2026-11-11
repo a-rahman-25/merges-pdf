@@ -1,3 +1,5 @@
+import { aiRequestHeaders, AIDailyLimitError, isDailyLimitBody, notifyDailyLimit } from "@/lib/ai-quota";
+
 const FUNCTIONS_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`;
 
 type StreamOptions = {
@@ -14,12 +16,17 @@ export async function streamAI({ functionName, body, onDelta, onDone, onError }:
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+      ...aiRequestHeaders(),
     },
     body: JSON.stringify(body),
   });
 
   if (!resp.ok) {
     const errorText = await resp.text();
+    if (resp.status === 429 && isDailyLimitBody(errorText)) {
+      notifyDailyLimit();
+      throw new AIDailyLimitError();
+    }
     let errorMsg = "AI request failed";
     if (resp.status === 429) errorMsg = "Rate limited — please try again in a moment.";
     else if (resp.status === 402) errorMsg = "AI credits depleted.";

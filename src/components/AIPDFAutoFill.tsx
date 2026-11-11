@@ -1,3 +1,4 @@
+import { aiRequestHeaders, AIDailyLimitError, isDailyLimitBody, notifyDailyLimit } from '@/lib/ai-quota';
 import { useState, useCallback, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { FormInput, Loader2, RotateCcw, FileText, Check, Download } from 'lucide-react';
@@ -65,8 +66,16 @@ const AIPDFAutoFill = () => {
     try {
       const { data, error } = await supabase.functions.invoke('ai-pdf-autofill', {
         body: { formFields: file.fields, contextText: context, filename: file.name },
+        headers: aiRequestHeaders(),
       });
-      if (error) throw error;
+      if (error) {
+        const ctx = (error as { context?: Response }).context;
+        if (ctx?.status === 429 && isDailyLimitBody(await ctx.clone().text().catch(() => ''))) {
+          notifyDailyLimit();
+          throw new AIDailyLimitError();
+        }
+        throw error;
+      }
       if (data?.suggestions) {
         setSuggestions(data.suggestions);
         const values: Record<string, string> = {};

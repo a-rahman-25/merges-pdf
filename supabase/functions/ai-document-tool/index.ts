@@ -1,9 +1,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { enforceAiQuota } from "../_shared/quota.ts";
 import { cap, MAX_DOCUMENT_CHARS, MAX_FILENAME_CHARS } from "../_shared/limits.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version, x-device-id",
 };
 
 const toolPrompts: Record<string, { system: string; template: string }> = {
@@ -51,6 +52,8 @@ const toolPrompts: Record<string, { system: string; template: string }> = {
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  const quotaBlocked = await enforceAiQuota(req, corsHeaders);
+  if (quotaBlocked) return quotaBlocked;
 
   try {
     const body = await req.json();

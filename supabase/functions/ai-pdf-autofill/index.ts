@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { enforceAiQuota } from "../_shared/quota.ts";
 import { cap, capList, MAX_DOCUMENT_CHARS, MAX_FILENAME_CHARS, MAX_FORM_FIELDS } from "../_shared/limits.ts";
 
 const corsHeaders = {
@@ -8,6 +9,8 @@ const corsHeaders = {
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  const quotaBlocked = await enforceAiQuota(req, corsHeaders);
+  if (quotaBlocked) return quotaBlocked;
 
   try {
     const body = await req.json();

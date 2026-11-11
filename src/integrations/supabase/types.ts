@@ -14,6 +14,24 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_usage_counters: {
+        Row: {
+          key_hash: string
+          request_count: number
+          usage_day: string
+        }
+        Insert: {
+          key_hash: string
+          request_count?: number
+          usage_day: string
+        }
+        Update: {
+          key_hash?: string
+          request_count?: number
+          usage_day?: string
+        }
+        Relationships: []
+      }
       contact_submissions: {
         Row: {
           created_at: string
@@ -109,6 +127,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      consume_ai_quota: {
+        Args: { _keys: string[]; _limit: number }
+        Returns: number
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

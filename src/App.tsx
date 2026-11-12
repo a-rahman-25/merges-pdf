@@ -9,6 +9,7 @@ import usePageTracking from "./hooks/usePageTracking";
 import NotFound from "./pages/NotFound";
 import HomeSkeleton from "./components/HomeSkeleton";
 import ToolPageSkeleton from "./components/ToolPageSkeleton";
+import AIDailyLimitNotice from "./components/AIDailyLimitNotice";
 
 const Index = lazy(() => import("./pages/Index"));
 const Merge = lazy(() => import("./pages/Merge"));
@@ -262,6 +263,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
+          <AIDailyLimitNotice />
           <Suspense fallback={<HomeSkeleton />}>
             <AnimatedRoutes />
           </Suspense>

@@ -9,6 +9,7 @@ import { PDFDocument } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist';
 import { streamAI } from '@/lib/stream-ai';
 import { useI18n } from '@/hooks/useI18n';
+import { validateAiFile } from '@/lib/ai-file-limit';
 
 // @ts-ignore
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.mjs', import.meta.url).href;
@@ -49,6 +50,7 @@ const AITranslator = () => {
     if (!f) return;
     if (f.type !== 'application/pdf') { toast.error('Please select a PDF file.'); return; }
     try {
+      validateAiFile(f);
       setExtracting(true);
       const buffer = await f.arrayBuffer();
       const pdf = await PDFDocument.load(buffer, { ignoreEncryption: true });

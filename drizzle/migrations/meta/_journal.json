@@ -8,6 +8,13 @@
       "when": 1794380773466,
       "tag": "0000_ai_daily_quota",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794466762179,
+      "tag": "0001_atomic_ai_daily_quota",
+      "breakpoints": true
     }
   ]
 }

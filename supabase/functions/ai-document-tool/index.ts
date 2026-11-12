@@ -1,11 +1,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { AIInputError, readAiBody } from "../_shared/request.ts";
 import { enforceAiQuota } from "../_shared/quota.ts";
 import { cap, MAX_DOCUMENT_CHARS, MAX_FILENAME_CHARS } from "../_shared/limits.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version, x-device-id",
-};
+import { corsHeaders as sdkCorsHeaders } from "npm:@supabase/supabase-js@2/cors";
+const corsHeaders = { ...sdkCorsHeaders, "Access-Control-Allow-Headers": `${sdkCorsHeaders["Access-Control-Allow-Headers"]}, x-device-id` };
 
 const toolPrompts: Record<string, { system: string; template: string }> = {
   "ai-document-map": { system: "You are a document structure analyst. Given document info, generate a detailed structural map showing: main sections, subsections, key topics per section, and relationships. Use symbols (📄 📂 📌 🔗) for a visual map.", template: "Create a visual structure map of this document:\n\nFilename: {filename}\nPages: {pageCount}\nContent: {text}" },
@@ -52,11 +51,11 @@ const toolPrompts: Record<string, { system: string; template: string }> = {
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
-  const quotaBlocked = await enforceAiQuota(req, corsHeaders);
-  if (quotaBlocked) return quotaBlocked;
 
   try {
-    const body = await req.json();
+    const body = await readAiBody(req);
+    const quotaBlocked = await enforceAiQuota(req, corsHeaders);
+    if (quotaBlocked) return quotaBlocked;
     const toolSlug = cap(body.toolSlug, 100);
     const text = cap(body.text, MAX_DOCUMENT_CHARS);
     const text2 = cap(body.text2, MAX_DOCUMENT_CHARS);
@@ -116,7 +115,7 @@ serve(async (req) => {
   } catch (e) {
     console.error("ai-document-tool error:", e);
     return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {
-      status: 500,
+      status: e instanceof AIInputError ? e.status : 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }

@@ -1,19 +1,18 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { AIInputError, readAiBody } from "../_shared/request.ts";
 import { enforceAiQuota } from "../_shared/quota.ts";
 import { cap, capList, MAX_DOCUMENT_CHARS, MAX_DOCUMENTS, MAX_FILENAME_CHARS } from "../_shared/limits.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version, x-device-id",
-};
+import { corsHeaders as sdkCorsHeaders } from "npm:@supabase/supabase-js@2/cors";
+const corsHeaders = { ...sdkCorsHeaders, "Access-Control-Allow-Headers": `${sdkCorsHeaders["Access-Control-Allow-Headers"]}, x-device-id` };
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
-  const quotaBlocked = await enforceAiQuota(req, corsHeaders);
-  if (quotaBlocked) return quotaBlocked;
 
   try {
-    const body = await req.json();
+    const body = await readAiBody(req);
+    const quotaBlocked = await enforceAiQuota(req, corsHeaders);
+    if (quotaBlocked) return quotaBlocked;
     const documents = capList<Record<string, unknown>>(body.documents, MAX_DOCUMENTS).map((d) => ({
       filename: cap(d.filename, MAX_FILENAME_CHARS) || "document.pdf",
       pageCount: Number(d.pageCount) || 1,
@@ -80,7 +79,7 @@ Format your response clearly with each document labeled.`,
   } catch (e) {
     console.error("classify error:", e);
     return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {
-      status: 500,
+      status: e instanceof AIInputError ? e.status : 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }

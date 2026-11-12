@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { formatFileSize } from '@/lib/pdf-utils';
 import { PDFDocument } from 'pdf-lib';
 import { supabase } from '@/integrations/supabase/client';
+import { validateAiFile } from '@/lib/ai-file-limit';
 
 interface FormField {
   name: string;
@@ -36,6 +37,7 @@ const AIPDFAutoFill = () => {
     if (f.type !== 'application/pdf') { toast.error('Please upload a PDF'); return; }
     setExtracting(true);
     try {
+      validateAiFile(f);
       const buffer = await f.arrayBuffer();
       const pdf = await PDFDocument.load(buffer, { ignoreEncryption: true });
       const pageCount = pdf.getPageCount();

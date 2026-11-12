@@ -12,7 +12,6 @@ import { useReviewBeforeDownload } from '@/hooks/useReviewBeforeDownload';
 import { downloadBlob, SUPPORT_EMAIL, formatFileSize } from '@/lib/pdf-utils';
 import { imagesToPDF, pdfToImages, convertImage } from '@/lib/converter-utils';
 import { xmlToPDF, xmlToWord } from '@/lib/xml-utils';
-import { supabase } from '@/integrations/supabase/client';
 
 type ConvertMode = 'images-to-pdf' | 'pdf-to-images' | 'image-convert' | 'xml-convert';
 
@@ -39,11 +38,9 @@ const FileConverter = () => {
   const [xmlFormat, setXmlFormat] = useState<'pdf' | 'word'>('pdf');
   const [outputName, setOutputName] = useState('');
   const [result, setResult] = useState<ConvertResult | null>(null);
-  const [aiSummary, setAiSummary] = useState('');
-  const [aiLoading, setAiLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const currentMode = modes.find((m) => m.id === mode)!;
+  const currentMode = modes.find((m) => m.id === mode) || modes[0];
 
   const doDownload = useCallback(() => {
     if (!result) return;
@@ -67,32 +64,16 @@ const FileConverter = () => {
       const baseName = selected[0].name.replace(/\.[^.]+$/, '');
       setOutputName(baseName);
       setResult(null);
-      setAiSummary('');
       toast.success(`Selected ${selected.length} file${selected.length > 1 ? 's' : ''}`);
     }
     e.target.value = '';
   }, []);
 
-  const fetchAiSummary = async (description: string) => {
-    setAiLoading(true);
-    try {
-      const { data, error } = await supabase.functions.invoke('ai-summarize', {
-        body: { text: description, filename: 'conversion', pageCount: 1 },
-      });
-      if (error) throw error;
-      setAiSummary(data.summary || 'Conversion completed successfully.');
-    } catch {
-      setAiSummary('✅ Conversion completed successfully. Your files are ready to download.');
-    } finally {
-      setAiLoading(false);
-    }
-  };
 
   const handleConvert = async () => {
     if (!files.length) return;
     setConverting(true);
     setResult(null);
-    setAiSummary('');
     const name = outputName.trim() || 'converted';
     try {
       const blobs: { blob: Blob; filename: string }[] = [];
@@ -109,7 +90,6 @@ const FileConverter = () => {
         );
         trackToolUsage('file_converter', 'images_to_pdf', { file_count: files.length });
         trackFileProcess('file_converter', files.length);
-        fetchAiSummary(`Converted ${files.length} images (${files.map(f => f.name).join(', ')}) into a single PDF document "${name}.pdf" (${formatFileSize(pdfBlob.size)}).`);
       } else if (mode === 'pdf-to-images') {
         const images = await pdfToImages(files[0]);
         for (let i = 0; i < images.length; i++) {
@@ -123,7 +103,6 @@ const FileConverter = () => {
           { label: 'Output format', value: 'PNG' },
         );
         trackToolUsage('file_converter', 'pdf_to_images', { page_count: images.length });
-        fetchAiSummary(`Extracted ${images.length} pages from "${files[0].name}" as PNG images.`);
       } else if (mode === 'image-convert') {
         for (const file of files) {
           const blob = await convertImage(file, outputFormat);
@@ -136,7 +115,6 @@ const FileConverter = () => {
           { label: 'Output format', value: outputFormat.toUpperCase() },
         );
         trackToolUsage('file_converter', 'image_convert', { file_count: files.length, format: outputFormat });
-        fetchAiSummary(`Converted ${files.length} image(s) to ${outputFormat.toUpperCase()} format.`);
       } else if (mode === 'xml-convert') {
         if (xmlFormat === 'pdf') {
           const data = await xmlToPDF(files[0]);
@@ -158,7 +136,6 @@ const FileConverter = () => {
           );
           trackToolUsage('file_converter', 'xml_to_word');
         }
-        fetchAiSummary(`Converted XML file "${files[0].name}" to ${xmlFormat === 'pdf' ? 'PDF' : 'Word'} format.`);
       }
 
       setResult({ blobs, summaryItems });
@@ -178,7 +155,6 @@ const FileConverter = () => {
     setFiles([]);
     setOutputName('');
     setResult(null);
-    setAiSummary('');
   };
 
   return (
@@ -296,8 +272,6 @@ const FileConverter = () => {
             <PreDownloadSummary
               title="Conversion Complete"
               items={result.summaryItems}
-              aiSummary={aiSummary}
-              aiLoading={aiLoading}
               onDownload={triggerDownload}
             />
           )}

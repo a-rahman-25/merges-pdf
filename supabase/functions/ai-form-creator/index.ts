@@ -1,19 +1,18 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { AIInputError, readAiBody } from "../_shared/request.ts";
 import { enforceAiQuota } from "../_shared/quota.ts";
 import { cap, MAX_PROMPT_CHARS } from "../_shared/limits.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version, x-device-id",
-};
+import { corsHeaders as sdkCorsHeaders } from "npm:@supabase/supabase-js@2/cors";
+const corsHeaders = { ...sdkCorsHeaders, "Access-Control-Allow-Headers": `${sdkCorsHeaders["Access-Control-Allow-Headers"]}, x-device-id` };
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
-  const quotaBlocked = await enforceAiQuota(req, corsHeaders);
-  if (quotaBlocked) return quotaBlocked;
 
   try {
-    const body = await req.json();
+    const body = await readAiBody(req);
+    const quotaBlocked = await enforceAiQuota(req, corsHeaders);
+    if (quotaBlocked) return quotaBlocked;
     const description = cap(body.description, MAX_PROMPT_CHARS);
     const formType = cap(body.formType, 100) || "custom";
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
@@ -97,7 +96,7 @@ Be thorough and include all fields that would typically appear on this type of f
   } catch (e) {
     console.error("form-creator error:", e);
     return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {
-      status: 500,
+      status: e instanceof AIInputError ? e.status : 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }

@@ -12,7 +12,7 @@ const Grayscale = () => {
   const faqs = getTranslatedFaqs('grayscale', lang);
   return (
     <ToolPageLayout activeTab="grayscale">
-      <SEOHead title="Convert PDF to Grayscale — Free Online | MergePDF" description="Convert color PDFs to grayscale to reduce file size. 100% free, private, and processed in your browser." path="/grayscale" faqs={faqs} />
+      <SEOHead title="Convert PDF to Grayscale — Free Online | MergesPDF" description="Convert color PDFs to grayscale to reduce file size. 100% free, private, and processed in your browser." path="/grayscale" faqs={faqs} />
       <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.15 }}>
         <div className="mb-10 text-center">
           <h1 className="font-display text-4xl font-bold tracking-tight text-foreground md:text-5xl">

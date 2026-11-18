@@ -12,7 +12,7 @@
   "hero.badge": "100% Free · No Login · No Uploads · Forever Private",
   "hero.title1": "The Privacy-First",
   "hero.title2": "PDF Suite — Free Forever",
-  "hero.subtitle": "Every tool runs in your browser. Your files never leave your device. Merge, split, compress, sign, and convert PDFs with zero server uploads.",
+  "hero.subtitle": "PDF tools run 100% in your browser — your files never leave your device. AI tools send extracted text to an AI provider for processing.",
   "hero.cta1": "Start Merging",
   "hero.cta2": "Explore All Tools",
   "trust.private": "🔒 Private",
@@ -359,5 +359,12 @@
   "privacy.notice.title": "Your Privacy is Protected",
   "privacy.notice.local": "All processing happens locally in your browser — files never leave your device",
   "privacy.notice.noStore": "No files are stored, cached, or logged — everything is discarded when you close the tab",
-  "privacy.notice.noSignup": "No sign-up, no tracking, no third-party access to your documents"
+  "privacy.notice.noSignup": "No sign-up, no tracking, no third-party access to your documents",
+  "ai.notice.title": "How this AI tool handles your document",
+  "ai.notice.body": "The PDF file stays on your device. Only the text extracted from it is sent over an encrypted connection to a third-party AI provider for processing, under that provider's own terms. We do not store it on our servers.",
+  "ai.notice.limits": "AI tools are limited to 5 free requests per day. All non-AI PDF tools are unlimited and run fully in your browser.",
+  "ai.limit.title": "Daily AI limit reached",
+  "ai.limit.body": "You've used your 5 free AI requests for today. Come back tomorrow — all PDF tools stay unlimited.",
+  "ai.busy.title": "AI tools are busy",
+  "ai.busy.body": "AI tools are busy, try again tomorrow. All PDF tools still work normally."
 }

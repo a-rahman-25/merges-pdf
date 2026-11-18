@@ -8,7 +8,7 @@ const PdfToMarkdown = () => {
   return (
     <ToolPageLayout activeTab="pdf-to-markdown">
       <SEOHead
-        title="PDF to Markdown Converter — Free Online | MergePDF"
+        title="PDF to Markdown Converter — Free Online | MergesPDF"
         description="Convert PDF documents to Markdown format. Free and processed in your browser."
         path="/pdf-to-markdown"
       />

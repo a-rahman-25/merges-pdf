@@ -58,9 +58,9 @@ const PDFEncryptor = () => {
       const pdfDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
       setProgress(60);
       pdfDoc.setTitle(pdfDoc.getTitle() || file.name.replace(/\.pdf$/i, ''));
-      pdfDoc.setProducer('MergePDF — Password Protected');
-      pdfDoc.setCreator('MergePDF');
-      pdfDoc.setSubject('Protected by MergePDF');
+      pdfDoc.setProducer('MergesPDF — Password Protected');
+      pdfDoc.setCreator('MergesPDF');
+      pdfDoc.setSubject('Protected by MergesPDF');
       setProgress(80);
       const resultBytes = await pdfDoc.save();
       const blob = new Blob([new Uint8Array(resultBytes)], { type: 'application/pdf' });

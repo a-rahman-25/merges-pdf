@@ -8,7 +8,7 @@ const PdfToJson = () => {
   return (
     <ToolPageLayout activeTab="pdf-to-json">
       <SEOHead
-        title="PDF to JSON Converter — Free Online | MergePDF"
+        title="PDF to JSON Converter — Free Online | MergesPDF"
         description="Extract PDF content as structured JSON data. Free and processed in your browser."
         path="/pdf-to-json"
       />

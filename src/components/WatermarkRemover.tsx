@@ -66,8 +66,8 @@ const WatermarkRemover = () => {
       pdfDoc.setTitle(pdfDoc.getTitle() || '');
       pdfDoc.setSubject('');
       pdfDoc.setKeywords([]);
-      pdfDoc.setProducer('MergePDF');
-      pdfDoc.setCreator('MergePDF');
+      pdfDoc.setProducer('MergesPDF');
+      pdfDoc.setCreator('MergesPDF');
 
       const resultBytes = await pdfDoc.save();
       const blob = new Blob([new Uint8Array(resultBytes)], { type: 'application/pdf' });

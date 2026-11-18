@@ -5,14 +5,18 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 
 export default function AIDailyLimitNotice() {
   const [open, setOpen] = useState(false);
+  const [kind, setKind] = useState<'daily_limit' | 'ai_system_busy'>('daily_limit');
   const { t } = useI18n();
   useEffect(() => {
-    const show = () => setOpen(true);
+    const show = (e: Event) => {
+      setKind((e as CustomEvent).detail === 'ai_system_busy' ? 'ai_system_busy' : 'daily_limit');
+      setOpen(true);
+    };
     window.addEventListener(AI_DAILY_LIMIT_EVENT, show);
     return () => window.removeEventListener(AI_DAILY_LIMIT_EVENT, show);
   }, []);
   return <Dialog open={open} onOpenChange={setOpen}><DialogContent>
-    <DialogHeader><DialogTitle>{t('ai.limit.title')}</DialogTitle>
-      <DialogDescription>{t('ai.limit.body')}</DialogDescription></DialogHeader>
+    <DialogHeader><DialogTitle>{t(kind === 'ai_system_busy' ? 'ai.busy.title' : 'ai.limit.title')}</DialogTitle>
+      <DialogDescription>{t(kind === 'ai_system_busy' ? 'ai.busy.body' : 'ai.limit.body')}</DialogDescription></DialogHeader>
   </DialogContent></Dialog>;
 }

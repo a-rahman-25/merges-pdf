@@ -1,4 +1,4 @@
-import { aiRequestHeaders, AIDailyLimitError, isDailyLimitBody, notifyDailyLimit } from "@/lib/ai-quota";
+import { aiRequestHeaders, AIDailyLimitError, AISystemBusyError, isDailyLimitBody, isSystemBusyBody, notifyDailyLimit, notifySystemBusy } from "@/lib/ai-quota";
 
 const FUNCTIONS_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`;
 
@@ -26,6 +26,10 @@ export async function streamAI({ functionName, body, onDelta, onDone, onError }:
     if (resp.status === 429 && isDailyLimitBody(errorText)) {
       notifyDailyLimit();
       throw new AIDailyLimitError();
+    }
+    if (resp.status === 503 && isSystemBusyBody(errorText)) {
+      notifySystemBusy();
+      throw new AISystemBusyError();
     }
     let errorMsg = "AI request failed";
     if (resp.status === 429) errorMsg = "Rate limited — please try again in a moment.";

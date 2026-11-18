@@ -26,8 +26,10 @@ const PrivacyPolicy = () => (
         <section>
           <h2 className="font-display text-xl font-semibold text-foreground">2. Files You Upload</h2>
           <p className="mt-2"><strong className="text-foreground">Your files never leave your browser.</strong> All PDF processing (merge, split, compress, convert, rotate, etc.) is performed entirely in your web browser using client-side JavaScript. No files are uploaded to our servers.</p>
-          <p className="mt-2">The AI tools work differently, and it is worth being precise about it. When you use any AI feature — summarizing, translating, Q&amp;A, entity extraction, contract analysis and the rest — the text extracted from your PDF is sent over an encrypted connection to our backend, which forwards it to a third-party AI provider (the Lovable AI gateway, which runs Google Gemini models) to generate the result. <strong className="text-foreground">The PDF file itself is never uploaded</strong> — only the text inside it.</p>
-          <p className="mt-2">We do not store, log, or retain that text on our own infrastructure. Retention by the AI provider is governed by their terms, not ours, so we cannot promise on their behalf that it is deleted immediately. If your document is confidential and you would rather it not reach a third party, use the non-AI tools: merge, split, compress, convert, rotate, sign and the other client-side tools never send anything anywhere.</p>
+          <p className="mt-2">The AI tools work differently. When you use any AI feature (summarizing, translating, Q&amp;A, contract analysis and the rest), the text extracted from your PDF is sent over an encrypted TLS connection to a third-party AI provider for processing. <strong className="text-foreground">The PDF file itself is never uploaded</strong> — only the text inside it.</p>
+          <p className="mt-2">That text is not stored on our servers. It is processed by a third-party AI provider under its own terms. If your document is confidential, use the non-AI tools instead: merge, split, compress, convert, rotate, sign and the other in-browser tools never send your files anywhere.</p>
+          <h3 className="mt-4 font-semibold text-foreground">AI usage limits</h3>
+          <p className="mt-2">To enforce daily AI usage limits, we store a hashed (salted SHA-256) version of your IP address and an anonymous device ID for up to 48 hours. We never store your raw IP address, and this data is used only to enforce the limits.</p>
         </section>
 
         <section>

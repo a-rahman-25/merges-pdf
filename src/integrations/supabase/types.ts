@@ -131,6 +131,16 @@ export type Database = {
         Args: { _keys: string[]; _limit: number }
         Returns: number
       }
+      consume_ai_quota_v2: {
+        Args: {
+          _dev: string
+          _dev_limit: number
+          _global_limit: number
+          _ip: string
+          _ip_limit: number
+        }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

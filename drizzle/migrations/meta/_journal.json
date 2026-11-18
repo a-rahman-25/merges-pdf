@@ -15,6 +15,13 @@
       "when": 1794466762179,
       "tag": "0001_atomic_ai_daily_quota",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794983514389,
+      "tag": "0002_ai_quota_device_ip_global",
+      "breakpoints": true
     }
   ]
 }

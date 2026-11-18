@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import AISummarizer from '@/components/AISummarizer';
+import AIPrivacyNotice from '@/components/AIPrivacyNotice';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import SEOHead from '@/components/SEOHead';
 import ToolFAQ from '@/components/ToolFAQ';
@@ -16,7 +17,7 @@ const AiSummarize = () => {
   return (
     <ToolPageLayout activeTab="ai-summarize">
       <SEOHead
-        title="AI PDF Summarizer — Free | MergePDF"
+        title="AI PDF Summarizer — Free | MergesPDF"
         description="Upload a PDF and get an AI-generated summary instantly. Free and powered by advanced AI."
         path="/ai-summarize"
         faqs={faqs}
@@ -30,6 +31,7 @@ const AiSummarize = () => {
             {t('ai.page.summarize.sub')}
           </p>
         </div>
+        <AIPrivacyNotice />
         <AISummarizer />
         <ToolFAQ faqs={faqs} />
       </motion.div>

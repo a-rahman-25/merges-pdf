@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import AITranslator from '@/components/AITranslator';
+import AIPrivacyNotice from '@/components/AIPrivacyNotice';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import SEOHead from '@/components/SEOHead';
 import ToolFAQ from '@/components/ToolFAQ';
@@ -16,7 +17,7 @@ const AiTranslate = () => {
   return (
     <ToolPageLayout activeTab="ai-translate">
       <SEOHead
-        title="AI PDF Translator — Free | MergePDF"
+        title="AI PDF Translator — Free | MergesPDF"
         description="Translate PDF documents into any language using AI. Free and instant."
         path="/ai-translate"
         faqs={faqs}
@@ -30,6 +31,7 @@ const AiTranslate = () => {
             {t('ai.page.translate.sub')}
           </p>
         </div>
+        <AIPrivacyNotice />
         <AITranslator />
         <ToolFAQ faqs={faqs} />
       </motion.div>

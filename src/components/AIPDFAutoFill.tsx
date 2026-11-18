@@ -1,4 +1,4 @@
-import { aiRequestHeaders, AIDailyLimitError, isDailyLimitBody, notifyDailyLimit } from '@/lib/ai-quota';
+import { aiRequestHeaders, AIDailyLimitError, AISystemBusyError, isDailyLimitBody, isSystemBusyBody, notifyDailyLimit, notifySystemBusy } from '@/lib/ai-quota';
 import { useState, useCallback, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { FormInput, Loader2, RotateCcw, FileText, Check, Download } from 'lucide-react';
@@ -72,9 +72,14 @@ const AIPDFAutoFill = () => {
       });
       if (error) {
         const ctx = (error as { context?: Response }).context;
-        if (ctx?.status === 429 && isDailyLimitBody(await ctx.clone().text().catch(() => ''))) {
+        const bodyText = ctx ? await ctx.clone().text().catch(() => '') : '';
+        if (ctx?.status === 429 && isDailyLimitBody(bodyText)) {
           notifyDailyLimit();
           throw new AIDailyLimitError();
+        }
+        if (ctx?.status === 503 && isSystemBusyBody(bodyText)) {
+          notifySystemBusy();
+          throw new AISystemBusyError();
         }
         throw error;
       }

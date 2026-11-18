@@ -20,7 +20,7 @@ const NotFound = () => {
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary">
               <Combine className="h-5 w-5 text-primary-foreground" />
             </div>
-            <span className="font-display text-xl font-bold text-foreground">MergePDF</span>
+            <span className="font-display text-xl font-bold text-foreground">MergesPDF</span>
           </Link>
           <div className="flex items-center gap-4">
             <Link to="/about" className="hidden text-sm text-muted-foreground hover:text-foreground sm:block">About</Link>
@@ -51,7 +51,7 @@ const NotFound = () => {
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
                 <Combine className="h-4 w-4 text-primary-foreground" />
               </div>
-              <span className="font-display text-lg font-bold text-foreground">MergePDF</span>
+              <span className="font-display text-lg font-bold text-foreground">MergesPDF</span>
             </div>
             <div className="flex gap-6 text-sm text-muted-foreground">
               <Link to="/about" className="hover:text-foreground">About</Link>

@@ -3,6 +3,8 @@ import { allTools } from '@/lib/tools-data';
 import { translations } from '@/lib/translations';
 
 // Routes with real Arabic content — mirrors scripts/prerender.mjs
+import arabicTools from '@/lib/i18n/arabic-tools.json';
+
 const AR_CAPABLE_STATIC = ['/', '/about', '/contact', '/privacy', '/terms', '/blog', '/ai-document-tools', '/batch'];
 
 interface FAQItem {
@@ -82,7 +84,8 @@ const SEOHead = ({ title, description, path, faqs, jsonLd }: SEOHeadProps) => {
     const tool = allTools.find(t => t.path === path);
     const arCapable =
       AR_CAPABLE_STATIC.includes(path) ||
-      Boolean(tool && (translations.ar as Record<string, string>)?.[tool.titleKey]);
+      path in arabicTools ||
+      Boolean(tool && (translations.ar as Record<string, string>)?.[tool.titleKey] && (translations.ar as Record<string, string>)?.[tool.descKey]);
     const setAlternate = (hreflang: string, href: string) => {
       let el = document.querySelector(`link[rel="alternate"][hreflang="${hreflang}"]`) as HTMLLinkElement;
       if (!el) {
@@ -111,7 +114,7 @@ const SEOHead = ({ title, description, path, faqs, jsonLd }: SEOHeadProps) => {
       applicationCategory: 'UtilityApplication',
       operatingSystem: 'Any',
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-      provider: { '@type': 'Organization', name: 'MergePDF', url: BASE_URL },
+      provider: { '@type': 'Organization', name: 'MergesPDF', url: BASE_URL },
     };
     if (!appScript) {
       appScript = document.createElement('script');

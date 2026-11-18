@@ -10,7 +10,7 @@ const WatermarkRemoverPage = () => {
   return (
     <ToolPageLayout activeTab="watermark-remover">
       <SEOHead
-        title="Remove Watermark from PDF Online — Free Tool | MergePDF"
+        title="Remove Watermark from PDF Online — Free Tool | MergesPDF"
         description="Remove watermarks from PDF files instantly. 100% free, private — everything runs in your browser with no uploads."
         path="/watermark-remover"
       />

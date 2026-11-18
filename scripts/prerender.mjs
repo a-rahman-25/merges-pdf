@@ -30,6 +30,9 @@ const escJson = (obj) => JSON.stringify(obj).replace(/</g, '\\u003c');
 const read = (p) => fs.readFileSync(p, 'utf8');
 
 /** Static routes that have real Arabic UI translations. */
+/** Hand-written Arabic content (title, description, H1, how-to, FAQs) for selected tools. */
+const AR_TOOLS = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/lib/i18n/arabic-tools.json'), 'utf8'));
+
 const STATIC_AR = new Set(['/', '/about', '/contact', '/privacy', '/terms', '/blog', '/ai-document-tools', '/batch']);
 
 const AR_SITE_DESC =
@@ -175,14 +178,17 @@ async function main() {
       h1: en.h1,
       sub: en.sub,
       faqs: en.faqs,
-      arAlternate: STATIC_AR.has(route.path) || (tool && hasTr('ar', tool.titleKey)),
+      arAlternate: Boolean(AR_TOOLS[route.path]) || STATIC_AR.has(route.path) || Boolean(tool && hasTr('ar', tool.titleKey) && hasTr('ar', tool.descKey)),
     });
 
     // Arabic — only when real Arabic content exists for the route
-    const arCapable = STATIC_AR.has(route.path) || (tool && hasTr('ar', tool.titleKey) && hasTr('ar', tool.descKey));
+    const arTool = AR_TOOLS[route.path];
+    const arCapable = Boolean(arTool) || STATIC_AR.has(route.path) || (tool && hasTr('ar', tool.titleKey) && hasTr('ar', tool.descKey));
     if (arCapable) {
       const ar = buildLang('ar');
-      const arTitle = tool
+      const arTitle = arTool
+        ? arTool.title
+        : tool
         ? `${t8('ar', tool.titleKey)} | MergesPDF`
         : route.path === '/'
           ? 'MergesPDF — أدوات PDF تحترم خصوصيتك'
@@ -192,10 +198,11 @@ async function main() {
         lang: 'ar',
         dir: 'rtl',
         title: arTitle,
-        description: tool ? t8('ar', tool.descKey) : AR_SITE_DESC,
-        h1: ar.h1,
-        sub: ar.sub,
-        faqs: ar.faqs,
+        description: arTool ? arTool.description : tool ? t8('ar', tool.descKey) : AR_SITE_DESC,
+        h1: arTool ? arTool.h1 : ar.h1,
+        sub: arTool ? arTool.description : ar.sub,
+        faqs: arTool ? arTool.faqs : ar.faqs,
+        howTo: arTool ? arTool.steps : undefined,
         arAlternate: true,
       });
     }

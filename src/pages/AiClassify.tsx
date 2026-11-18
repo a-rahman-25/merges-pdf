@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import AIClassifier from '@/components/AIClassifier';
+import AIPrivacyNotice from '@/components/AIPrivacyNotice';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import SEOHead from '@/components/SEOHead';
 import ToolFAQ from '@/components/ToolFAQ';
@@ -15,7 +16,7 @@ const AiClassify = () => {
   return (
     <ToolPageLayout activeTab="ai-classify">
       <SEOHead
-        title="AI Document Classification — Auto-Categorize PDFs | MergePDF"
+        title="AI Document Classification — Auto-Categorize PDFs | MergesPDF"
         description="Upload PDFs and AI automatically classifies them by type — invoices, contracts, reports, resumes, and more."
         path="/ai-classify"
         faqs={faqs}
@@ -29,6 +30,7 @@ const AiClassify = () => {
             Auto-categorize your PDFs by type — invoices, contracts, reports, and more
           </p>
         </div>
+        <AIPrivacyNotice />
         <AIClassifier />
         <ToolFAQ faqs={faqs} />
       </motion.div>

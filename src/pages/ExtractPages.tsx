@@ -12,7 +12,7 @@ const ExtractPages = () => {
   return (
     <ToolPageLayout activeTab="extract-pages">
       <SEOHead
-        title="Extract PDF Pages Online — Free, Private | MergePDF"
+        title="Extract PDF Pages Online — Free, Private | MergesPDF"
         description="Extract selected pages from your PDF into a new document. 100% free — processed locally in your browser."
         path="/extract-pages"
         

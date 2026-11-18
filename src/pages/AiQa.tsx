@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import AIQandA from '@/components/AIQandA';
+import AIPrivacyNotice from '@/components/AIPrivacyNotice';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import SEOHead from '@/components/SEOHead';
 import ToolFAQ from '@/components/ToolFAQ';
@@ -16,7 +17,7 @@ const AiQa = () => {
   return (
     <ToolPageLayout activeTab="ai-qa">
       <SEOHead
-        title="AI PDF Q&A — Ask Questions About PDFs | MergePDF"
+        title="AI PDF Q&A — Ask Questions About PDFs | MergesPDF"
         description="Upload a PDF and ask questions about it. AI will analyze and answer instantly."
         path="/ai-qa"
         faqs={faqs}
@@ -30,6 +31,7 @@ const AiQa = () => {
             {t('ai.page.qa.sub')}
           </p>
         </div>
+        <AIPrivacyNotice />
         <AIQandA />
         <ToolFAQ faqs={faqs} />
       </motion.div>

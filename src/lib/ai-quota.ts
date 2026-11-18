@@ -36,12 +36,34 @@ export class AIDailyLimitError extends Error {
 /** True when a 429 body comes from our daily quota (not a transient provider rate limit). */
 export function isDailyLimitBody(body: string): boolean {
   try {
-    return JSON.parse(body)?.code === 'daily_limit_reached';
+    const code = JSON.parse(body)?.code;
+    return code === 'daily_limit' || code === 'daily_limit_reached';
   } catch {
     return false;
   }
 }
 
 export function notifyDailyLimit() {
-  window.dispatchEvent(new CustomEvent(AI_DAILY_LIMIT_EVENT));
+  window.dispatchEvent(new CustomEvent(AI_DAILY_LIMIT_EVENT, { detail: 'daily_limit' }));
+}
+
+/** True when a 503 body means the site-wide daily AI cap was reached. */
+export function isSystemBusyBody(body: string): boolean {
+  try {
+    return JSON.parse(body)?.code === 'ai_system_busy';
+  } catch {
+    return false;
+  }
+}
+
+export class AISystemBusyError extends Error {
+  status = 'ai_system_busy' as const;
+  constructor() {
+    super('AI tools are busy, try again tomorrow.');
+    this.name = 'AISystemBusyError';
+  }
+}
+
+export function notifySystemBusy() {
+  window.dispatchEvent(new CustomEvent(AI_DAILY_LIMIT_EVENT, { detail: 'ai_system_busy' }));
 }

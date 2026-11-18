@@ -12,7 +12,7 @@ const EncryptPage = () => {
   return (
     <ToolPageLayout activeTab="encrypt">
       <SEOHead
-        title="Encrypt PDF with Password — Free Online Tool | MergePDF"
+        title="Encrypt PDF with Password — Free Online Tool | MergesPDF"
         description="Add password protection to your PDF files for free. 100% private — everything runs in your browser with no uploads."
         path="/encrypt"
         

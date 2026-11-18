@@ -12,7 +12,7 @@ const DeletePages = () => {
   return (
     <ToolPageLayout activeTab="delete-pages">
       <SEOHead
-        title="Delete PDF Pages Online — Free, Private | MergePDF"
+        title="Delete PDF Pages Online — Free, Private | MergesPDF"
         description="Remove specific pages from your PDF file. 100% free and private — processed locally in your browser."
         path="/delete-pages"
         

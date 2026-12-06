@@ -50,15 +50,15 @@
   "compress": [
     {
       "q": "How does PDF compression work?",
-      "a": "Our compressor strips unnecessary metadata, rebuilds the document structure, and removes unused objects to reduce file size without affecting visible content."
+      "a": "Choose a level: Light rebuilds the PDF without any quality loss, while Recommended and Maximum re-encode each page as an optimised image. Image-based levels make the biggest difference on scanned documents and photos. Everything runs in your browser."
     },
     {
       "q": "Will compression reduce quality?",
-      "a": "The compression technique we use focuses on metadata removal and structure optimization. The visible content and page quality remain unchanged."
+      "a": "Light compression is lossless, so quality stays exactly the same. Recommended keeps documents sharp and readable at a much smaller size, and Maximum trades some image quality for the smallest file. With Recommended and Maximum, text becomes part of the page image and can't be selected."
     },
     {
       "q": "How much can I reduce the file size?",
-      "a": "Results vary by document. PDFs with lots of metadata, unused fonts, or duplicated objects can see 10-60% size reduction."
+      "a": "It depends on the PDF. Scanned documents and image-heavy files often shrink by 50-90% with Recommended or Maximum. Text-only PDFs are usually already small, so savings there are modest."
     },
     {
       "q": "Is there a file size limit?",

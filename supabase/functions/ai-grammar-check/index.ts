@@ -1,16 +1,18 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { AIInputError, readAiBody } from "../_shared/request.ts";
+import { enforceAiQuota } from "../_shared/quota.ts";
 import { cap, MAX_DOCUMENT_CHARS, MAX_FILENAME_CHARS } from "../_shared/limits.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
+import { corsHeaders as sdkCorsHeaders } from "npm:@supabase/supabase-js@2/cors";
+const corsHeaders = { ...sdkCorsHeaders, "Access-Control-Allow-Headers": `${sdkCorsHeaders["Access-Control-Allow-Headers"]}, x-device-id` };
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const body = await req.json();
+    const body = await readAiBody(req);
+    const quotaBlocked = await enforceAiQuota(req, corsHeaders);
+    if (quotaBlocked) return quotaBlocked;
     const textContent = cap(body.textContent, MAX_DOCUMENT_CHARS);
     const filename = cap(body.filename, MAX_FILENAME_CHARS) || "document.pdf";
     const pageCount = Number(body.pageCount) || 1;
@@ -31,7 +33,8 @@ serve(async (req) => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
+        model: "openai/gpt-6-astra",
+        reasoning_effort: "low",
         messages: [
           {
             role: "system",
@@ -90,7 +93,7 @@ Be specific with examples from the text. Be constructive, not just critical.`,
   } catch (e) {
     console.error("grammar-check error:", e);
     return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {
-      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      status: e instanceof AIInputError ? e.status : 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
 });

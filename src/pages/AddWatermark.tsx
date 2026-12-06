@@ -12,7 +12,7 @@ const AddWatermark = () => {
   return (
     <ToolPageLayout activeTab="add-watermark">
       <SEOHead
-        title="Add Watermark to PDF Online — Free, Private | MergePDF"
+        title="Add Watermark to PDF Online — Free, Private | MergesPDF"
         description="Add text watermarks to your PDF files. 100% free and private — processed locally in your browser."
         path="/add-watermark"
         

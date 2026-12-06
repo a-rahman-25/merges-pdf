@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import AITableExtractor from '@/components/AITableExtractor';
+import AIPrivacyNotice from '@/components/AIPrivacyNotice';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import SEOHead from '@/components/SEOHead';
 import ToolFAQ from '@/components/ToolFAQ';
@@ -15,7 +16,7 @@ const AiTableExtract = () => {
   return (
     <ToolPageLayout activeTab="ai-table-extract">
       <SEOHead
-        title="AI Table Extraction — Extract Tables from PDF to CSV | MergePDF"
+        title="AI Table Extraction — Extract Tables from PDF to CSV | MergesPDF"
         description="Upload a PDF and AI will find and extract all tables as downloadable CSV data. Smart detection of tabular content."
         path="/ai-table-extract"
         faqs={faqs}
@@ -29,6 +30,7 @@ const AiTableExtract = () => {
             Extract tables from PDFs as clean, downloadable CSV data
           </p>
         </div>
+        <AIPrivacyNotice />
         <AITableExtractor />
         <ToolFAQ faqs={faqs} />
       </motion.div>

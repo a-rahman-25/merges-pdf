@@ -10,7 +10,7 @@ const BgRemover = () => {
   return (
     <ToolPageLayout activeTab="bg-remover">
       <SEOHead
-        title="Remove Image Background Online — Free AI Tool | MergePDF"
+        title="Remove Image Background Online — Free AI Tool | MergesPDF"
         description="Remove image backgrounds instantly using AI. 100% free, private — everything runs in your browser with no uploads."
         path="/bg-remover"
       />

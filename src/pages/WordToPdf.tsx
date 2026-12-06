@@ -12,7 +12,7 @@ const WordToPdf = () => {
   return (
     <ToolPageLayout activeTab="word-to-pdf">
       <SEOHead
-        title="Word to PDF Converter Online — Free | MergePDF"
+        title="Word to PDF Converter Online — Free | MergesPDF"
         description="Convert Word documents (.docx) to PDF format. Free and private — processed in your browser."
         path="/word-to-pdf"
         

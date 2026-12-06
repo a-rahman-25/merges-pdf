@@ -12,7 +12,7 @@ const PdfRedactPage = () => {
   const faqs = getTranslatedFaqs('redact', lang);
   return (
     <ToolPageLayout activeTab={'redact' as any}>
-      <SEOHead title="Redact PDF — Black Out Sensitive Information | MergePDF" description="Redact sensitive information from PDFs by drawing black rectangles. Free, private — processed locally in your browser." path="/pdf-redact" faqs={faqs} />
+      <SEOHead title="Redact PDF — Black Out Sensitive Information | MergesPDF" description="Redact sensitive information from PDFs by drawing black rectangles. Free, private — processed locally in your browser." path="/pdf-redact" faqs={faqs} />
       <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.15 }}>
         <div className="mb-10 text-center">
           <h1 className="font-display text-4xl font-bold tracking-tight text-foreground md:text-5xl">

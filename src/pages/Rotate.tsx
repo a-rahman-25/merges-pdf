@@ -12,7 +12,7 @@ const Rotate = () => {
   return (
     <ToolPageLayout activeTab="rotate">
       <SEOHead
-        title="Rotate PDF Pages Online — Free, No Upload | MergePDF"
+        title="Rotate PDF Pages Online — Free, No Upload | MergesPDF"
         description="Rotate all PDF pages by 90°, 180°, or 270° with one click. Free, private — processed locally in your browser."
         path="/rotate"
         

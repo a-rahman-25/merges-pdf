@@ -1,4 +1,11 @@
 import { useEffect } from 'react';
+import { allTools } from '@/lib/tools-data';
+import { translations } from '@/lib/translations';
+
+// Routes with real Arabic content — mirrors scripts/prerender.mjs
+import arabicTools from '@/lib/i18n/arabic-tools.json';
+
+const AR_CAPABLE_STATIC = ['/', '/about', '/contact', '/privacy', '/terms', '/blog', '/ai-document-tools', '/batch'];
 
 interface FAQItem {
   q: string;
@@ -73,6 +80,28 @@ const SEOHead = ({ title, description, path, faqs, jsonLd }: SEOHeadProps) => {
     }
     canonical.href = `${BASE_URL}${path}`;
 
+    // hreflang alternates (en / ar / x-default) for the two indexable locales
+    const tool = allTools.find(t => t.path === path);
+    const arCapable =
+      AR_CAPABLE_STATIC.includes(path) ||
+      path in arabicTools ||
+      Boolean(tool && (translations.ar as Record<string, string>)?.[tool.titleKey] && (translations.ar as Record<string, string>)?.[tool.descKey]);
+    const setAlternate = (hreflang: string, href: string) => {
+      let el = document.querySelector(`link[rel="alternate"][hreflang="${hreflang}"]`) as HTMLLinkElement;
+      if (!el) {
+        el = document.createElement('link');
+        el.rel = 'alternate';
+        el.setAttribute('hreflang', hreflang);
+        el.dataset.seoAlternate = 'true';
+        document.head.appendChild(el);
+      }
+      el.href = href;
+    };
+    setAlternate('en', `${BASE_URL}${path}`);
+    setAlternate('x-default', `${BASE_URL}${path}`);
+    if (arCapable) setAlternate('ar', `${BASE_URL}/ar${path === '/' ? '' : path}`);
+    else document.querySelector('link[rel="alternate"][hreflang="ar"]')?.remove();
+
     // WebApplication JSON-LD
     const appLdId = 'seo-jsonld-app';
     let appScript = document.getElementById(appLdId) as HTMLScriptElement;
@@ -85,7 +114,7 @@ const SEOHead = ({ title, description, path, faqs, jsonLd }: SEOHeadProps) => {
       applicationCategory: 'UtilityApplication',
       operatingSystem: 'Any',
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-      provider: { '@type': 'Organization', name: 'MergePDF', url: BASE_URL },
+      provider: { '@type': 'Organization', name: 'MergesPDF', url: BASE_URL },
     };
     if (!appScript) {
       appScript = document.createElement('script');
@@ -122,6 +151,7 @@ const SEOHead = ({ title, description, path, faqs, jsonLd }: SEOHeadProps) => {
     return () => {
       document.getElementById(appLdId)?.remove();
       document.getElementById(faqLdId)?.remove();
+      document.querySelectorAll('link[data-seo-alternate]').forEach(el => el.remove());
     };
   }, [title, description, path, faqs, jsonLd]);
 

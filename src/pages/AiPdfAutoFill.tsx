@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import AIPDFAutoFill from '@/components/AIPDFAutoFill';
+import AIPrivacyNotice from '@/components/AIPrivacyNotice';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import SEOHead from '@/components/SEOHead';
 import ToolFAQ from '@/components/ToolFAQ';
@@ -28,6 +29,7 @@ const AiPdfAutoFill = () => (
           Intelligently fill PDF forms with AI-powered suggestions
         </p>
       </div>
+      <AIPrivacyNotice />
       <AIPDFAutoFill />
       <ToolFAQ faqs={faqs} />
     </motion.div>

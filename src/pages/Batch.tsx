@@ -12,7 +12,7 @@ const Batch = () => {
   return (
     <ToolPageLayout activeTab="batch">
       <SEOHead
-        title="Batch PDF Processing — Free | MergePDF"
+        title="Batch PDF Processing — Free | MergesPDF"
         description="Process multiple PDF files at once — batch merge, compress, and convert. Free and private."
         path="/batch"
       />

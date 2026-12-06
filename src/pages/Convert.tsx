@@ -10,7 +10,7 @@ const Convert = () => {
   return (
     <ToolPageLayout activeTab="convert">
       <SEOHead
-        title="Convert Files — Images to PDF, PDF to Images Free | MergePDF"
+        title="Convert Files — Images to PDF, PDF to Images Free | MergesPDF"
         description="Convert images to PDF, PDF to images, or between PNG, JPG, WEBP. Also convert XML to PDF/Word. Free and private."
         path="/convert"
       />

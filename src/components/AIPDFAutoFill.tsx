@@ -1,3 +1,4 @@
+import { aiRequestHeaders, AIDailyLimitError, AISystemBusyError, isDailyLimitBody, isSystemBusyBody, notifyDailyLimit, notifySystemBusy } from '@/lib/ai-quota';
 import { useState, useCallback, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { FormInput, Loader2, RotateCcw, FileText, Check, Download } from 'lucide-react';
@@ -7,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { formatFileSize } from '@/lib/pdf-utils';
 import { PDFDocument } from 'pdf-lib';
 import { supabase } from '@/integrations/supabase/client';
+import { validateAiFile } from '@/lib/ai-file-limit';
 
 interface FormField {
   name: string;
@@ -35,6 +37,7 @@ const AIPDFAutoFill = () => {
     if (f.type !== 'application/pdf') { toast.error('Please upload a PDF'); return; }
     setExtracting(true);
     try {
+      validateAiFile(f);
       const buffer = await f.arrayBuffer();
       const pdf = await PDFDocument.load(buffer, { ignoreEncryption: true });
       const pageCount = pdf.getPageCount();
@@ -65,8 +68,21 @@ const AIPDFAutoFill = () => {
     try {
       const { data, error } = await supabase.functions.invoke('ai-pdf-autofill', {
         body: { formFields: file.fields, contextText: context, filename: file.name },
+        headers: aiRequestHeaders(),
       });
-      if (error) throw error;
+      if (error) {
+        const ctx = (error as { context?: Response }).context;
+        const bodyText = ctx ? await ctx.clone().text().catch(() => '') : '';
+        if (ctx?.status === 429 && isDailyLimitBody(bodyText)) {
+          notifyDailyLimit();
+          throw new AIDailyLimitError();
+        }
+        if (ctx?.status === 503 && isSystemBusyBody(bodyText)) {
+          notifySystemBusy();
+          throw new AISystemBusyError();
+        }
+        throw error;
+      }
       if (data?.suggestions) {
         setSuggestions(data.suggestions);
         const values: Record<string, string> = {};

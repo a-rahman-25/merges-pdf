@@ -12,7 +12,7 @@ const Split = () => {
   return (
     <ToolPageLayout activeTab="split">
       <SEOHead
-        title="Split PDF Pages Online — Free, Private | MergePDF"
+        title="Split PDF Pages Online — Free, Private | MergesPDF"
         description="Split PDF into individual pages or extract a custom range. 100% free and private — processed locally in your browser."
         path="/split"
         

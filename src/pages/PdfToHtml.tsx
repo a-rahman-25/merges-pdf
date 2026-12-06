@@ -8,7 +8,7 @@ const PdfToHtml = () => {
   return (
     <ToolPageLayout activeTab="pdf-to-html">
       <SEOHead
-        title="PDF to HTML Converter — Free Online | MergePDF"
+        title="PDF to HTML Converter — Free Online | MergesPDF"
         description="Convert PDF documents to clean, semantic HTML. Free and processed in your browser."
         path="/pdf-to-html"
       />

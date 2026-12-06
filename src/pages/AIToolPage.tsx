@@ -6,6 +6,7 @@ import AIDocumentTool from '@/components/AIDocumentTool';
 import ToolFAQ from '@/components/ToolFAQ';
 import { getToolBySlug } from '@/lib/ai-tools-config';
 import NotFound from '@/pages/NotFound';
+import AIPrivacyNotice from '@/components/AIPrivacyNotice';
 
 const AIToolPage = () => {
   const location = useLocation();
@@ -42,6 +43,7 @@ const AIToolPage = () => {
             <p className="mt-2 text-muted-foreground">{tool.description}</p>
           </div>
 
+          <AIPrivacyNotice />
           <AIDocumentTool tool={tool} />
 
           {tool.faqs.length > 0 && <ToolFAQ faqs={tool.faqs} />}

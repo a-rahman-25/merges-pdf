@@ -16,7 +16,7 @@ const AiTableExtract = () => {
   return (
     <ToolPageLayout activeTab="ai-table-extract">
       <SEOHead
-        title="AI Table Extraction — Extract Tables from PDF to CSV | MergesPDF"
+        title="Extract Tables from PDF to CSV with AI | MergesPDF"
         description="Upload a PDF and AI will find and extract all tables as downloadable CSV data. Smart detection of tabular content."
         path="/ai-table-extract"
         faqs={faqs}

@@ -14,7 +14,7 @@ const faqs = [
 const AiGrammarCheck = () => (
   <ToolPageLayout activeTab="ai-grammar-check">
     <SEOHead
-      title="AI Grammar & Style Checker — Review PDFs for Errors | MergesPDF"
+      title="AI Grammar & Style Checker for PDFs | MergesPDF"
       description="Upload a PDF and AI will review it for grammar errors, style improvements, and readability — with specific suggestions."
       path="/ai-grammar-check"
       faqs={faqs}

@@ -359,7 +359,7 @@
   "privacy.notice.title": "Your Privacy is Protected",
   "privacy.notice.local": "All processing happens locally in your browser — files never leave your device",
   "privacy.notice.noStore": "No files are stored, cached, or logged — everything is discarded when you close the tab",
-  "privacy.notice.noSignup": "No sign-up, no tracking, no third-party access to your documents",
+  "privacy.notice.noSignup": "No sign-up and no third-party access to your documents",
   "ai.notice.title": "How this AI tool handles your document",
   "ai.notice.body": "The PDF file stays on your device. Only the text extracted from it is sent over an encrypted connection to a third-party AI provider for processing, under that provider's own terms. We do not store it on our servers.",
   "ai.notice.limits": "AI tools are limited to 5 free requests per day. All non-AI PDF tools are unlimited and run fully in your browser.",

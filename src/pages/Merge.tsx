@@ -13,7 +13,7 @@ const Merge = () => {
   return (
     <ToolPageLayout activeTab="merge">
       <SEOHead
-        title="Merge PDF Files Online — Free, Private, No Upload | MergesPDF"
+        title="Merge PDF Files Online Free — No Upload | MergesPDF"
         description="Combine multiple PDF files into one document for free. Drag to reorder pages. 100% private — files never leave your browser."
         path="/merge"
         faqs={faqs}

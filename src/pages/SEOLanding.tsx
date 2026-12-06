@@ -24,7 +24,7 @@ export const landingPages: LandingPageData[] = [
   {
     slug: 'merge-pdf-online-free',
     title: 'Merge PDF Online Free',
-    seoTitle: 'Merge PDF Online Free — Combine PDF Files Instantly | MergesPDF',
+    seoTitle: 'Combine PDF Files Online Free — Instantly | MergesPDF',
     description: 'Merge PDF files online for free. Combine multiple PDFs into one document in seconds. No sign-up, no uploads to servers, 100% private.',
     h1: 'Merge PDF', h1Highlight: 'Online Free',
     subtitle: 'Combine multiple PDF files into a single document instantly. No sign-up, no file limits, 100% free.',
@@ -65,7 +65,7 @@ export const landingPages: LandingPageData[] = [
   {
     slug: 'pdf-to-word-converter-free',
     title: 'PDF to Word Converter Free',
-    seoTitle: 'PDF to Word Converter Free Online — Convert PDF to DOCX | MergesPDF',
+    seoTitle: 'PDF to Word Converter Free — PDF to DOCX | MergesPDF',
     description: 'Convert PDF to Word (.docx) free online. No sign-up, no file uploads to servers. Fast browser-based PDF to Word conversion.',
     h1: 'PDF to Word', h1Highlight: 'Converter Free',
     subtitle: 'Convert PDF documents to editable Word files in seconds. Free, private, no sign-up.',
@@ -142,7 +142,7 @@ export const landingPages: LandingPageData[] = [
   {
     slug: 'protect-pdf-with-password',
     title: 'Protect PDF with Password',
-    seoTitle: 'Protect PDF with Password Free — Encrypt PDF Online | MergesPDF',
+    seoTitle: 'Password Protect a PDF Online — Free | MergesPDF',
     description: 'Protect PDF files with password encryption for free. Secure your documents online without sign-up. Privacy-first, browser-based.',
     h1: 'Protect PDF', h1Highlight: 'with Password',
     subtitle: 'Add password protection to your PDF files. Encrypt documents for free in your browser.',
@@ -161,7 +161,7 @@ export const landingPages: LandingPageData[] = [
   {
     slug: 'delete-pdf-pages',
     title: 'Delete PDF Pages',
-    seoTitle: 'Delete PDF Pages Online Free — Remove Pages from PDF | MergesPDF',
+    seoTitle: 'Remove Pages from PDF Online — Free | MergesPDF',
     description: 'Delete specific pages from PDF files online for free. Remove unwanted pages instantly in your browser. No sign-up required.',
     h1: 'Delete PDF', h1Highlight: 'Pages Free',
     subtitle: 'Remove specific pages from any PDF. Enter page numbers to delete and download the result.',

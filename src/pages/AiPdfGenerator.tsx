@@ -14,7 +14,7 @@ const faqs = [
 const AiPdfGenerator = () => (
   <ToolPageLayout activeTab="ai-pdf-generator">
     <SEOHead
-      title="AI PDF Generator — Create Documents from Text Prompts | MergesPDF"
+      title="AI PDF Generator — Create PDFs from Text | MergesPDF"
       description="Describe the document you need and AI will generate professional content. Download as PDF instantly."
       path="/ai-pdf-generator"
       faqs={faqs}

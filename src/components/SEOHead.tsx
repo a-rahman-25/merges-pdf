@@ -4,6 +4,7 @@ import { translations } from '@/lib/translations';
 
 // Routes with real Arabic content — mirrors scripts/prerender.mjs
 import arabicTools from '@/lib/i18n/arabic-tools.json';
+import arabicStaticMeta from '@/lib/i18n/arabic-static-meta.json';
 
 const AR_CAPABLE_STATIC = ['/', '/about', '/contact', '/privacy', '/terms', '/blog', '/ai-document-tools', '/batch'];
 
@@ -45,7 +46,31 @@ const OG_IMAGE_MAP: Record<string, string> = {
 
 const SEOHead = ({ title, description, path, faqs, jsonLd }: SEOHeadProps) => {
   useEffect(() => {
-    document.title = title;
+    // Arabic pages live under /ar/... but render the same components with English
+    // props. Point canonical/og:url at the Arabic URL and use the Arabic metadata,
+    // otherwise every /ar page would canonicalise to its English twin.
+    const pathname = window.location.pathname.replace(/\/$/, '') || '/';
+    const isAr = pathname === '/ar' || pathname.startsWith('/ar/');
+    const pagePath = isAr ? `/ar${path === '/' ? '' : path}` : path;
+    const arTr = translations.ar as Record<string, string> | undefined;
+    const pageTool = allTools.find(t => t.path === path);
+    let pageTitle = title;
+    let pageDescription = description;
+    if (isAr) {
+      const arTool = (arabicTools as Record<string, { title: string; description: string }>)[path];
+      const arStatic = (arabicStaticMeta as Record<string, string[]>)[path];
+      if (arTool) {
+        pageTitle = arTool.title;
+        pageDescription = arTool.description;
+      } else if (arStatic) {
+        pageTitle = arStatic[0];
+        pageDescription = arStatic[1];
+      } else if (pageTool && arTr?.[pageTool.titleKey]) {
+        pageTitle = `${arTr[pageTool.titleKey]} | MergesPDF`;
+        pageDescription = arTr[pageTool.descKey] || description;
+      }
+    }
+    document.title = pageTitle;
     
     const setMeta = (name: string, content: string, attr = 'name') => {
       let el = document.querySelector(`meta[${attr}="${name}"]`);
@@ -59,17 +84,17 @@ const SEOHead = ({ title, description, path, faqs, jsonLd }: SEOHeadProps) => {
 
     const ogImage = `${BASE_URL}${OG_IMAGE_MAP[path] || '/og/og-default.png'}`;
 
-    setMeta('description', description);
-    setMeta('og:title', title, 'property');
-    setMeta('og:description', description, 'property');
-    setMeta('og:url', `${BASE_URL}${path}`, 'property');
+    setMeta('description', pageDescription);
+    setMeta('og:title', pageTitle, 'property');
+    setMeta('og:description', pageDescription, 'property');
+    setMeta('og:url', `${BASE_URL}${pagePath}`, 'property');
     setMeta('og:type', 'website', 'property');
     setMeta('og:image', ogImage, 'property');
     setMeta('og:image:width', '1920', 'property');
     setMeta('og:image:height', '1080', 'property');
     setMeta('twitter:card', 'summary_large_image', 'name');
-    setMeta('twitter:title', title, 'name');
-    setMeta('twitter:description', description, 'name');
+    setMeta('twitter:title', pageTitle, 'name');
+    setMeta('twitter:description', pageDescription, 'name');
     setMeta('twitter:image', ogImage, 'name');
 
     let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement;
@@ -78,10 +103,10 @@ const SEOHead = ({ title, description, path, faqs, jsonLd }: SEOHeadProps) => {
       canonical.rel = 'canonical';
       document.head.appendChild(canonical);
     }
-    canonical.href = `${BASE_URL}${path}`;
+    canonical.href = `${BASE_URL}${pagePath}`;
 
     // hreflang alternates (en / ar / x-default) for the two indexable locales
-    const tool = allTools.find(t => t.path === path);
+    const tool = pageTool;
     const arCapable =
       AR_CAPABLE_STATIC.includes(path) ||
       path in arabicTools ||
@@ -108,9 +133,10 @@ const SEOHead = ({ title, description, path, faqs, jsonLd }: SEOHeadProps) => {
     const appLd = jsonLd || {
       '@context': 'https://schema.org',
       '@type': 'WebApplication',
-      name: title.split('|')[0]?.trim() || title,
-      url: `${BASE_URL}${path}`,
-      description,
+      name: pageTitle.split('|')[0]?.trim() || pageTitle,
+      url: `${BASE_URL}${pagePath}`,
+      description: pageDescription,
+      inLanguage: isAr ? 'ar' : 'en',
       applicationCategory: 'UtilityApplication',
       operatingSystem: 'Any',
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },

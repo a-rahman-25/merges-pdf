@@ -14,7 +14,7 @@ const faqs = [
 const AiMeetingNotes = () => (
   <ToolPageLayout activeTab="ai-meeting-notes">
     <SEOHead
-      title="AI Meeting Notes Extractor — Pull Action Items & Decisions | MergesPDF"
+      title="AI Meeting Notes — Extract Action Items | MergesPDF"
       description="Upload meeting transcripts and automatically extract action items, decisions, key points, and follow-ups using AI."
       path="/ai-meeting-notes"
       faqs={faqs}

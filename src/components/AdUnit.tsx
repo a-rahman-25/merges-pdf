@@ -12,7 +12,7 @@ interface AdUnitProps {
   layout?: 'in-article' | 'in-feed' | '';
 }
 
-const AD_CLIENT = 'ca-pub-5661149285773520';
+const AD_CLIENT = 'ca-pub-6116320299469927';
 
 const loadAdSense = () => {
   if (document.querySelector('script[data-adsense]')) return;

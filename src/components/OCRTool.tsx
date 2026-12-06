@@ -82,7 +82,7 @@ const OCRTool = () => {
         setProgressMsg('Rendering PDF pages...');
         const arrayBuf = await file.arrayBuffer();
         const pdfjsLib = await import('pdfjs-dist');
-        pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.mjs`;
+        pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.mjs', import.meta.url).href;
         const pdf = await pdfjsLib.getDocument({ data: arrayBuf }).promise;
 
         if (pdf.numPages > 20) {

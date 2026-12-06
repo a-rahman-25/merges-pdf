@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Star, Download, X, MessageCircle, Send } from 'lucide-react';
+import { Star, X, MessageCircle, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 
@@ -74,7 +74,7 @@ const ReviewDialog = ({ open, toolName, onSubmit, onSkip }: ReviewDialogProps) =
                 How was your experience?
               </h3>
               <p className="mt-1 text-sm text-muted-foreground">
-                Rate {toolName} before downloading
+                How did {toolName} work for you?
               </p>
             </div>
             <button onClick={onSkip} className="rounded-lg p-1 text-muted-foreground hover:text-foreground hover:bg-accent transition-colors">
@@ -150,8 +150,7 @@ const ReviewDialog = ({ open, toolName, onSubmit, onSkip }: ReviewDialogProps) =
               onClick={onSkip}
               className="flex-1 gap-2 rounded-xl"
             >
-              <Download className="h-4 w-4" />
-              Skip & Download
+              No thanks
             </Button>
             <Button
               onClick={() => onSubmit(rating || 5, feedback)}
@@ -159,7 +158,7 @@ const ReviewDialog = ({ open, toolName, onSubmit, onSkip }: ReviewDialogProps) =
               className="flex-1 gap-2 rounded-xl"
             >
               <Star className="h-4 w-4" />
-              Submit & Download
+              Send feedback
             </Button>
           </div>
         </motion.div>

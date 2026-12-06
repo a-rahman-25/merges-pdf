@@ -1,28 +1,37 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback } from 'react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 
 /**
- * Hook that intercepts downloads to show a review dialog first.
+ * Hook that downloads immediately and occasionally asks for a review afterwards.
  * Supports an optional filename parameter passed through triggerDownload.
  */
+const REVIEW_ASKED_KEY = 'mergespdf_review_asked_at';
+const REVIEW_INTERVAL_MS = 14 * 24 * 60 * 60 * 1000;
+
 export function useReviewBeforeDownload(downloadFn: (filename?: string) => void, toolName?: string) {
   const [showReview, setShowReview] = useState(false);
-  const pendingFilename = useRef<string | undefined>();
 
-  const triggerDownload = useCallback((filename?: string) => {
-    pendingFilename.current = filename;
-    setShowReview(true);
-  }, []);
+  // Download right away; never block the file behind a rating dialog.
+  // The (optional) rating prompt appears after the download, at most once every 14 days.
+  const triggerDownload = useCallback((filename?: unknown) => {
+    const name = typeof filename === 'string' && filename.trim() ? filename : undefined;
+    downloadFn(name);
+    try {
+      const last = Number(localStorage.getItem(REVIEW_ASKED_KEY) || 0);
+      if (Date.now() - last > REVIEW_INTERVAL_MS) {
+        localStorage.setItem(REVIEW_ASKED_KEY, String(Date.now()));
+        setTimeout(() => setShowReview(true), 1200);
+      }
+    } catch { /* storage unavailable: just don't ask */ }
+  }, [downloadFn]);
 
   const handleSkip = useCallback(() => {
     setShowReview(false);
-    downloadFn(pendingFilename.current);
-  }, [downloadFn]);
+  }, []);
 
   const handleSubmit = useCallback((rating: number, feedback: string) => {
     setShowReview(false);
-    downloadFn(pendingFilename.current);
 
     // Store locally
     try {
@@ -42,7 +51,7 @@ export function useReviewBeforeDownload(downloadFn: (filename?: string) => void,
     }).catch(() => { /* silently fail */ });
 
     toast.success('Thanks for your feedback!');
-  }, [downloadFn, toolName]);
+  }, [toolName]);
 
   return { showReview, triggerDownload, handleSubmit, handleSkip };
 }

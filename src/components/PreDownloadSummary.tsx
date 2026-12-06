@@ -62,7 +62,7 @@ const PreDownloadSummary = ({ title, items, aiSummary, aiLoading, onDownload, do
       )}
 
       <Button
-        onClick={onDownload}
+        onClick={() => onDownload()}
         disabled={downloading}
         size="lg"
         className="w-full gap-2 text-base font-display font-semibold h-14 rounded-xl"

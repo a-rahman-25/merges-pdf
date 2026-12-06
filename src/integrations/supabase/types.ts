@@ -20,6 +20,7 @@ export type Database = {
           request_count: number
           usage_day: string
         }
+        ComputedFields: never
         Insert: {
           key_hash: string
           request_count?: number
@@ -40,6 +41,7 @@ export type Database = {
           message: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -64,6 +66,7 @@ export type Database = {
           referrer: string | null
           user_agent: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -88,6 +91,7 @@ export type Database = {
           tool_name: string
           tool_path: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           file_count?: number | null
@@ -110,6 +114,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]

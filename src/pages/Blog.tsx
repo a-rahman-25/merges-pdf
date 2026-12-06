@@ -22,7 +22,7 @@ const articles: BlogArticle[] = [
   {
     slug: 'how-to-merge-pdf-files',
     title: 'How to Merge PDF Files Online for Free',
-    seoTitle: 'How to Merge PDF Files Online Free — Step-by-Step Guide | MergesPDF',
+    seoTitle: 'How to Merge PDF Files Free — Step by Step | MergesPDF',
     description: 'Learn how to combine multiple PDF documents into one file using MergesPDF. No uploads to servers, no sign-up, completely free. Step-by-step guide with tips.',
     date: 'March 2026',
     toolPath: '/merge',
@@ -69,7 +69,7 @@ const articles: BlogArticle[] = [
   {
     slug: 'how-to-convert-pdf-to-word',
     title: 'How to Convert PDF to Word for Free',
-    seoTitle: 'How to Convert PDF to Word Free Online — Complete Guide | MergesPDF',
+    seoTitle: 'How to Convert PDF to Word Free — Full Guide | MergesPDF',
     description: 'Convert PDF documents to editable Word files (.docx) for free. Step-by-step guide using MergesPDF — no uploads, no account needed.',
     date: 'March 2026',
     toolPath: '/pdf-to-word',
@@ -92,7 +92,7 @@ const articles: BlogArticle[] = [
   {
     slug: 'best-free-pdf-tools-online',
     title: 'Best Free PDF Tools Online in 2026',
-    seoTitle: 'Best Free PDF Tools Online 2026 — No Sign-Up Required | MergesPDF',
+    seoTitle: 'Best Free PDF Tools Online (2026) — No Sign-Up | MergesPDF',
     description: 'Discover the best free PDF tools available online in 2026. Merge, split, compress, convert, and edit PDFs without sign-up or payments.',
     date: 'March 2026',
     toolPath: '/',

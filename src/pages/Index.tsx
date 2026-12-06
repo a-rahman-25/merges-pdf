@@ -175,7 +175,7 @@ const Index = () => {
     <div className="min-h-screen bg-background">
       <SEOHead
         title="MergesPDF — The Privacy-First PDF Suite — Free Forever"
-        description="Every tool runs in your browser. Merge, split, compress, convert, sign & OCR PDFs — 100% private, no uploads, no sign-up."
+        description="Free PDF tools that run in your browser — merge, split, compress, convert, sign & OCR. No sign-up. Your PDF files never leave your device."
         path="/"
       />
 

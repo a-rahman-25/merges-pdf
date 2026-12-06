@@ -14,7 +14,7 @@ const faqs = [
 const AiAccessibilityChecker = () => (
   <ToolPageLayout activeTab="ai-accessibility-check">
     <SEOHead
-      title="AI PDF Accessibility Checker — WCAG Compliance Audit | MergesPDF"
+      title="AI PDF Accessibility Checker — WCAG Audit | MergesPDF"
       description="Check your PDF for WCAG compliance, alt text, heading structure, reading order, and color contrast issues using AI."
       path="/ai-accessibility-check"
       faqs={faqs}

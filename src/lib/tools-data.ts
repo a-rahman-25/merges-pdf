@@ -48,7 +48,6 @@ export const allTools: ToolItem[] = [
   { icon: ArrowRightLeft, titleKey: 'tool.pdfToWord', descKey: 'tool.pdfToWord.desc', path: '/pdf-to-word', color: 'bg-tool-blue/15 text-tool-blue', category: 'converters' },
   { icon: ArrowRightLeft, titleKey: 'tool.wordToPdf', descKey: 'tool.wordToPdf.desc', path: '/word-to-pdf', color: 'bg-tool-indigo/15 text-tool-indigo', category: 'converters' },
   { icon: Eraser, titleKey: 'tool.bgRemove', descKey: 'tool.bgRemove.desc', path: '/bg-remover', color: 'bg-tool-cyan/15 text-tool-cyan', category: 'converters' },
-  { icon: Droplets, titleKey: 'tool.wmRemove', descKey: 'tool.wmRemove.desc', path: '/watermark-remover', color: 'bg-tool-teal/15 text-tool-teal', category: 'converters' },
   { icon: ArrowRightLeft, titleKey: 'tool.imageToPdf', descKey: 'tool.imageToPdf.desc', path: '/image-to-pdf', color: 'bg-tool-pink/15 text-tool-pink', category: 'converters' },
   { icon: Combine, titleKey: 'tool.mergeImages', descKey: 'tool.mergeImages.desc', path: '/merge-images', color: 'bg-tool-amber/15 text-tool-amber', category: 'converters' },
   { icon: ArrowRightLeft, titleKey: 'tool.svgToImage', descKey: 'tool.svgToImage.desc', path: '/svg-to-image', color: 'bg-tool-lime/15 text-tool-lime', category: 'converters' },

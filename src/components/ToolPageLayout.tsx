@@ -7,7 +7,7 @@ import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import { useI18n } from '@/hooks/useI18n';
 import {
   Combine, Scissors, Minimize2, ArrowRightLeft, RotateCw, Eraser,
-  Droplets, Lock, Layers, Code, Zap, Globe, FileText,
+  Lock, Layers, Code, Zap, Globe, FileText,
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
@@ -19,7 +19,6 @@ const features = [
   { icon: RotateCw, titleKey: 'feat.rotate', descKey: 'feat.rotate.desc', color: 'bg-tool-amber/15 text-tool-amber' },
   { icon: Code, titleKey: 'feat.xml', descKey: 'feat.xml.desc', color: 'bg-tool-lime/15 text-tool-lime' },
   { icon: Eraser, titleKey: 'feat.bgRemove', descKey: 'feat.bgRemove.desc', color: 'bg-tool-cyan/15 text-tool-cyan' },
-  { icon: Droplets, titleKey: 'feat.wmRemove', descKey: 'feat.wmRemove.desc', color: 'bg-tool-teal/15 text-tool-teal' },
   { icon: Lock, titleKey: 'feat.encrypt', descKey: 'feat.encrypt.desc', color: 'bg-tool-indigo/15 text-tool-indigo' },
   { icon: Zap, titleKey: 'feat.fast', descKey: 'feat.fast.desc', color: 'bg-tool-amber/15 text-tool-amber' },
   { icon: Globe, titleKey: 'feat.offline', descKey: 'feat.offline.desc', color: 'bg-tool-cyan/15 text-tool-cyan' },

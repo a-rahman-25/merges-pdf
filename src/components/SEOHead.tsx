@@ -37,7 +37,6 @@ const OG_IMAGE_MAP: Record<string, string> = {
   '/pdf-to-word': '/og/og-convert.png',
   '/word-to-pdf': '/og/og-convert.png',
   '/bg-remover': '/og/og-convert.png',
-  '/watermark-remover': '/og/og-convert.png',
   '/ai-summarize': '/og/og-ai.png',
   '/ai-translate': '/og/og-ai.png',
   '/ai-qa': '/og/og-ai.png',

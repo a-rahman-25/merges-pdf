@@ -4,7 +4,14 @@ import { Minimize2, Loader2, RotateCcw, FileText } from 'lucide-react';
 import { toast } from 'sonner';
 import DropZone from '@/components/DropZone';
 import { Button } from '@/components/ui/button';
-import { getPageCount, compressPDF, downloadBlob, formatFileSize, SUPPORT_EMAIL } from '@/lib/pdf-utils';
+import { getPageCount, downloadBlob, formatFileSize, SUPPORT_EMAIL } from '@/lib/pdf-utils';
+import { compressPdf, type CompressionLevel } from '@/lib/pdf-compress';
+
+const LEVEL_OPTIONS: { value: CompressionLevel; label: string; hint: string }[] = [
+  { value: 'low', label: 'Light', hint: 'Lossless · text stays selectable' },
+  { value: 'medium', label: 'Recommended', hint: 'Good quality · big savings on scans' },
+  { value: 'high', label: 'Maximum', hint: 'Smallest file · lower image quality' },
+];
 import { addHistory } from '@/lib/processing-history';
 import { logToolUsage } from '@/lib/analytics';
 import { useReviewBeforeDownload } from '@/hooks/useReviewBeforeDownload';
@@ -14,6 +21,9 @@ import PDFPreviewDownload from '@/components/PDFPreviewDownload';
 const PDFCompressor = () => {
   const [file, setFile] = useState<{ file: File; name: string; size: number; pageCount: number | null } | null>(null);
   const [compressing, setCompressing] = useState(false);
+  const [level, setLevel] = useState<CompressionLevel>('medium');
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [rasterized, setRasterized] = useState(false);
   const [result, setResult] = useState<{ data: Uint8Array; originalSize: number; newSize: number } | null>(null);
 
   const doDownload = useCallback((filename?: string) => {
@@ -39,10 +49,13 @@ const PDFCompressor = () => {
     if (!file) return;
     setCompressing(true);
     try {
-      const data = await compressPDF(file.file);
+      setProgress(null);
+      const { data, rasterized: wasRasterized } = await compressPdf(file.file, level, (done, total) => setProgress({ done, total }));
+      setRasterized(wasRasterized);
       setResult({ data, originalSize: file.size, newSize: data.length });
-      const savings = ((1 - data.length / file.size) * 100).toFixed(1);
-      toast.success(`Compressed! Reduced by ${savings}%`);
+      const savings = (1 - data.length / file.size) * 100;
+      if (savings > 1) toast.success(`Compressed! Reduced by ${savings.toFixed(1)}%`);
+      else toast.info('This PDF is already well optimised — try "Maximum" for a smaller file.');
       addHistory({ toolName: 'PDF Compressor', toolPath: '/compress', fileName: file.name, outputName: file.name.replace(/\.pdf$/i, '_compressed.pdf'), fileSize: data.length });
       logToolUsage('PDF Compressor', '/compress');
     } catch (err) {
@@ -50,10 +63,11 @@ const PDFCompressor = () => {
       console.error(err);
     } finally {
       setCompressing(false);
+      setProgress(null);
     }
   };
 
-  const reset = () => { setFile(null); setResult(null); };
+  const reset = () => { setFile(null); setResult(null); setRasterized(false); };
 
   return (
     <div className="mx-auto w-full max-w-2xl space-y-6">
@@ -80,9 +94,28 @@ const PDFCompressor = () => {
                 </p>
               </div>
             </div>
+            <div className="grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Compression level">
+              {LEVEL_OPTIONS.map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={level === opt.value}
+                  disabled={compressing}
+                  onClick={() => setLevel(opt.value)}
+                  className={`rounded-xl border p-3 text-left transition-colors ${level === opt.value ? 'border-primary bg-primary/10' : 'border-border bg-card hover:border-primary/50'}`}
+                >
+                  <p className="text-sm font-semibold text-foreground">{opt.label}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">{opt.hint}</p>
+                </button>
+              ))}
+            </div>
+            {level !== 'low' && (
+              <p className="px-1 text-xs text-muted-foreground">Recommended and Maximum turn each page into an image, so text in the result can't be selected or searched.</p>
+            )}
             <motion.div layout className="pt-2">
               <Button onClick={handleCompress} disabled={compressing} size="lg" className="w-full gap-2 text-base font-display font-semibold h-14 rounded-xl">
-                {compressing ? (<><Loader2 className="h-5 w-5 animate-spin" />Compressing…</>) : (<><Minimize2 className="h-5 w-5" />Compress PDF</>)}
+                {compressing ? (<><Loader2 className="h-5 w-5 animate-spin" />{progress ? `Compressing page ${progress.done} of ${progress.total}…` : 'Compressing…'}</>) : (<><Minimize2 className="h-5 w-5" />Compress PDF</>)}
               </Button>
             </motion.div>
           </motion.div>
@@ -100,6 +133,9 @@ const PDFCompressor = () => {
                 { label: 'Reduction', value: `${((1 - result.newSize / result.originalSize) * 100).toFixed(1)}%` },
               ]}
             />
+            {rasterized && (
+              <p className="text-center text-xs text-muted-foreground">Pages were converted to images to reduce size — text is no longer selectable.</p>
+            )}
             <div className="flex justify-center">
               <Button onClick={reset} variant="outline" className="rounded-xl"><RotateCcw className="mr-2 h-4 w-4" /> Start Over</Button>
             </div>

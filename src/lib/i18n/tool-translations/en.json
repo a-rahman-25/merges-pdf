@@ -7,7 +7,7 @@
   "page.split.sub": "Extract every page from your PDF as a separate file — entirely in your browser.",
   "page.compress.h1a": "Compress PDF",
   "page.compress.h1b": "files",
-  "page.compress.sub": "Reduce file size by stripping metadata — entirely in your browser.",
+  "page.compress.sub": "Shrink PDF file size with light, recommended or maximum compression — entirely in your browser.",
   "page.rotate.h1a": "Rotate PDF",
   "page.rotate.h1b": "pages",
   "page.rotate.sub": "Rotate all pages by 90°, 180°, or 270° — entirely in your browser.",

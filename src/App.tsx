@@ -18,7 +18,6 @@ const Compress = lazy(() => import("./pages/Compress"));
 const Convert = lazy(() => import("./pages/Convert"));
 const Rotate = lazy(() => import("./pages/Rotate"));
 const BgRemover = lazy(() => import("./pages/BgRemover"));
-const WatermarkRemover = lazy(() => import("./pages/WatermarkRemover"));
 const Encrypt = lazy(() => import("./pages/Encrypt"));
 const DeletePages = lazy(() => import("./pages/DeletePages"));
 const ExtractPages = lazy(() => import("./pages/ExtractPages"));
@@ -125,7 +124,6 @@ const AnimatedRoutes = () => {
         <Route path="/convert" element={<Convert />} />
         <Route path="/rotate" element={<Rotate />} />
         <Route path="/bg-remover" element={<BgRemover />} />
-        <Route path="/watermark-remover" element={<WatermarkRemover />} />
         <Route path="/encrypt" element={<Encrypt />} />
         <Route path="/delete-pages" element={<DeletePages />} />
         <Route path="/extract-pages" element={<ExtractPages />} />

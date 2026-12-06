@@ -13,7 +13,7 @@ const Compress = () => {
     <ToolPageLayout activeTab="compress">
       <SEOHead
         title="Compress PDF Online — Reduce File Size Free | MergesPDF"
-        description="Compress PDF files to reduce size by stripping metadata. Free, private, no upload — everything runs in your browser."
+        description="Compress PDF files online for free. Choose light, recommended or maximum compression — no upload, everything runs in your browser."
         path="/compress"
         
       />

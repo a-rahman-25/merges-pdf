@@ -1,1 +1,2 @@
-/* /index.html 200
+# Real pages are prerendered as .html files; unknown URLs get dist/404.html (status 404).
+# Do not add a "/* /index.html 200" catch-all: it turns every unknown URL into a soft 404.

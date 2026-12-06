@@ -35,6 +35,9 @@ const AR_TOOLS = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/lib/i18n/arabic
 
 const STATIC_AR = new Set(['/', '/about', '/contact', '/privacy', '/terms', '/blog', '/ai-document-tools', '/batch']);
 
+/** Arabic titles + descriptions for non-tool pages (shared with SEOHead.tsx). */
+const AR_STATIC_META = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/lib/i18n/arabic-static-meta.json'), 'utf8'));
+
 const AR_SITE_DESC =
   'أدوات PDF مجانية تعمل بالكامل في متصفحك — دمج وتقسيم وضغط وتحويل وتوقيع واستخراج النص. خصوصية كاملة: ملفاتك لا تغادر جهازك أبداً.';
 
@@ -49,6 +52,8 @@ const HOWTO = {
     faqHeading: 'Frequently asked questions',
     privacy:
       'MergesPDF processes your files locally in your browser. Your documents never leave your device — no uploads, no accounts, no sign-up required.',
+    privacyAi:
+      'AI tools send the text extracted from your document to a third-party AI provider for processing. The PDF file itself is never uploaded, and we do not store your text.',
     nav: { tools: 'Tools', blog: 'Blog', about: 'About', contact: 'Contact' },
     langSwitch: 'العربية',
   },
@@ -62,6 +67,8 @@ const HOWTO = {
     faqHeading: 'الأسئلة الشائعة',
     privacy:
       'يعالج MergesPDF ملفاتك محلياً في متصفحك. مستنداتك لا تغادر جهازك أبداً — بدون رفع، بدون حسابات، بدون تسجيل.',
+    privacyAi:
+      'ترسل أدوات الذكاء الاصطناعي النص المستخرج من مستندك إلى مزوّد ذكاء اصطناعي لمعالجته. ملف PDF نفسه لا يُرفع أبداً، ولا نخزّن النص.',
     nav: { tools: 'الأدوات', blog: 'المدونة', about: 'من نحن', contact: 'اتصل بنا' },
     langSwitch: 'English',
   },
@@ -168,7 +175,7 @@ async function main() {
       harvested.description ||
       (tool && t8('en', tool.descKey)) ||
       ai?.metaDescription ||
-      'Free online PDF tools — merge, split, compress, convert, sign & OCR PDFs. 100% private, no uploads.';
+      'Free PDF tools that run in your browser — merge, split, compress, convert, sign & OCR. No sign-up. Your PDF files never leave your device.';
     pages.push({
       urlPath: route.path,
       lang: 'en',
@@ -178,6 +185,7 @@ async function main() {
       h1: en.h1,
       sub: en.sub,
       faqs: en.faqs,
+      isAi: Boolean(ai) || route.path.startsWith('/ai-'),
       arAlternate: Boolean(AR_TOOLS[route.path]) || STATIC_AR.has(route.path) || Boolean(tool && hasTr('ar', tool.titleKey) && hasTr('ar', tool.descKey)),
     });
 
@@ -186,8 +194,11 @@ async function main() {
     const arCapable = Boolean(arTool) || STATIC_AR.has(route.path) || (tool && hasTr('ar', tool.titleKey) && hasTr('ar', tool.descKey));
     if (arCapable) {
       const ar = buildLang('ar');
+      const arStatic = route.path === '/' ? null : AR_STATIC_META[route.path];
       const arTitle = arTool
         ? arTool.title
+        : arStatic
+        ? arStatic[0]
         : tool
         ? `${t8('ar', tool.titleKey)} | MergesPDF`
         : route.path === '/'
@@ -198,11 +209,12 @@ async function main() {
         lang: 'ar',
         dir: 'rtl',
         title: arTitle,
-        description: arTool ? arTool.description : tool ? t8('ar', tool.descKey) : AR_SITE_DESC,
+        description: arTool ? arTool.description : arStatic ? arStatic[1] : tool ? t8('ar', tool.descKey) : AR_SITE_DESC,
         h1: arTool ? arTool.h1 : ar.h1,
         sub: arTool ? arTool.description : ar.sub,
         faqs: arTool ? arTool.faqs : ar.faqs,
         howTo: arTool ? arTool.steps : undefined,
+        isAi: Boolean(ai) || route.path.startsWith('/ai-'),
         arAlternate: true,
       });
     }
@@ -320,7 +332,7 @@ ${articleHtml}
 ${featuresHtml}
 ${pg.article ? '' : `<section class="mt-10"><h2 class="text-2xl font-semibold">${esc(L.heading)}</h2><ol class="mt-4 space-y-3">${howToRows}</ol></section>`}
 ${faqHtml}
-<p class="mt-10 rounded-xl bg-secondary p-4 text-sm text-muted-foreground">${esc(L.privacy)}</p>
+<p class="mt-10 rounded-xl bg-secondary p-4 text-sm text-muted-foreground">${esc(pg.isAi ? L.privacyAi : L.privacy)}</p>
 </main>
 <footer class="border-t border-border"><div class="mx-auto max-w-6xl px-4 py-8">
 <div class="flex flex-wrap gap-x-5 gap-y-2">${toolLinks}</div>
@@ -407,10 +419,34 @@ ${faqHtml}
     html = html.replace('</head>', `    ${buildHead(pg)}\n  </head>`);
     html = html.replace('<div id="root"></div>', `<div id="root">${buildBody(pg)}</div>`);
 
-    const outDir = pg.urlPath === '/' ? DIST : path.join(DIST, pg.urlPath.slice(1));
-    fs.mkdirSync(outDir, { recursive: true });
-    fs.writeFileSync(path.join(outDir, 'index.html'), html);
+    // "/" -> dist/index.html; "/merge" -> dist/merge.html; "/ar/merge" -> dist/ar/merge.html.
+    // Cloudflare Pages serves /merge from merge.html with a 200. A merge/index.html
+    // file would make it 308-redirect /merge -> /merge/, so every canonical URL
+    // would be a redirect.
+    const outFile = pg.urlPath === '/' ? path.join(DIST, 'index.html') : path.join(DIST, `${pg.urlPath.slice(1)}.html`);
+    fs.mkdirSync(path.dirname(outFile), { recursive: true });
+    fs.writeFileSync(outFile, html);
     written++;
+  }
+
+  // ---- 5b. Real 404 page -----------------------------------------------------
+  // Without this, Cloudflare Pages falls back to index.html with a 200 for any
+  // unknown URL (soft 404). The app still boots here and renders NotFound.
+  {
+    let html = template;
+    html = html.replace(/<title>[\s\S]*?<\/title>/, '');
+    html = html.replace(/<meta name="description"[^>]*\/>/, '');
+    html = html.replace(/<meta property="og:[^"]*"[^>]*\/>/g, '');
+    html = html.replace(/<meta name="twitter:[^"]*"[^>]*\/>/g, '');
+    html = html.replace(
+      '</head>',
+      `    <title>Page not found | MergesPDF</title>\n    <meta name="robots" content="noindex" />\n  </head>`,
+    );
+    html = html.replace(
+      '<div id="root"></div>',
+      `<div id="root"><main class="mx-auto max-w-3xl px-4 py-24 text-center"><h1 class="text-4xl font-bold">Page not found</h1><p class="mt-4 text-muted-foreground">The page you are looking for does not exist.</p><p class="mt-6"><a class="text-primary underline" href="/">Go to all PDF tools</a></p></main></div>`,
+    );
+    fs.writeFileSync(path.join(DIST, '404.html'), html);
   }
   console.log(`[prerender] wrote ${written} HTML shells (${pages.filter((p) => p.lang === 'ar').length} Arabic)`);
 

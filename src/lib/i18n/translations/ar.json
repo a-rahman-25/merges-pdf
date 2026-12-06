@@ -305,7 +305,7 @@
   "privacy.notice.title": "خصوصيتك محمية",
   "privacy.notice.local": "كل المعالجة تتم محلياً في متصفحك — الملفات لا تغادر جهازك",
   "privacy.notice.noStore": "لا يتم تخزين أو حفظ أو تسجيل أي ملفات — كل شيء يُحذف عند إغلاق التبويب",
-  "privacy.notice.noSignup": "بدون تسجيل، بدون تتبع، بدون وصول طرف ثالث لمستنداتك",
+  "privacy.notice.noSignup": "بدون تسجيل، وبدون وصول أي طرف ثالث إلى مستنداتك",
   "tool.excelToPdf": "تحويل Excel إلى PDF",
   "tool.excelToPdf.desc": "حوّل جداول Excel إلى PDF مجاناً مع عرض النص العربي وتقسيم الجداول الطويلة على صفحات مناسبة للطباعة، دون رفع الملف إلى خادم.",
   "tool.pdfToExcel": "تحويل PDF إلى Excel",

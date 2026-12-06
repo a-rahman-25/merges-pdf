@@ -14,8 +14,6 @@
   <url><loc>https://mergespdf.com/ar/rotate</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://mergespdf.com/bg-remover</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://mergespdf.com/ar/bg-remover</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mergespdf.com/watermark-remover</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ar/watermark-remover</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://mergespdf.com/encrypt</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://mergespdf.com/ar/encrypt</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://mergespdf.com/delete-pages</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>

@@ -105,7 +105,7 @@ async function main() {
     const src = read(fp);
     const seoBlock = src.match(/<SEOHead([\s\S]*?)\/>/);
     const attr = (name) => seoBlock?.[1].match(new RegExp(`${name}="([^"]+)"`))?.[1];
-    const faqId = src.match(/getTranslatedFaqs\('([^']+)'/)?.[1];
+    const faqId = src.match(/getTranslatedFaqs\('([^']+)'/)?.[1] || src.match(/<ToolFAQ toolId="([^"]+)"/)?.[1];
     const h1Keys = [...new Set([...src.matchAll(/tt\('(page\.[\w.-]+)', lang\)/g)].map((m) => m[1]))];
     const out = { title: attr('title'), description: attr('description'), faqId, h1Keys };
     pageCache.set(file, out);
@@ -123,7 +123,7 @@ async function main() {
     jsx: 'automatic',
     logLevel: 'warning',
   });
-  const { translations, tt, getTranslatedFaqs, allTools, aiTools, landingPages, blogArticles } =
+  const { translations, tt, getTranslatedFaqs, allTools, aiTools, landingPages, blogArticles, toolGuides, toolLinkNames } =
     await import(outfile);
 
   const t8 = (lang, key) => translations[lang]?.[key] || translations.en[key] || '';
@@ -186,6 +186,7 @@ async function main() {
       sub: en.sub,
       faqs: en.faqs,
       isAi: Boolean(ai) || route.path.startsWith('/ai-'),
+      guide: toolGuides[route.path] ? { ...toolGuides[route.path].en, related: toolGuides[route.path].related } : undefined,
       arAlternate: Boolean(AR_TOOLS[route.path]) || STATIC_AR.has(route.path) || Boolean(tool && hasTr('ar', tool.titleKey) && hasTr('ar', tool.descKey)),
     });
 
@@ -214,6 +215,7 @@ async function main() {
         sub: arTool ? arTool.description : ar.sub,
         faqs: arTool ? arTool.faqs : ar.faqs,
         howTo: arTool ? arTool.steps : undefined,
+        guide: toolGuides[route.path] ? { ...toolGuides[route.path].ar, related: toolGuides[route.path].related } : undefined,
         isAi: Boolean(ai) || route.path.startsWith('/ai-'),
         arAlternate: true,
       });
@@ -283,6 +285,16 @@ async function main() {
       })
       .join('');
 
+    const guideHtml = pg.guide
+      ? `<section class="mt-10"><h2 class="text-2xl font-semibold">${esc(pg.guide.heading)}</h2><p class="mt-3 leading-7 text-muted-foreground">${esc(pg.guide.intro)}</p><ol class="mt-4 space-y-3">${pg.guide.steps
+          .map(([t, d], i) => `<li class="rounded-xl border border-border p-4"><strong>${i + 1}. ${esc(t)}</strong><p class="mt-1 text-sm text-muted-foreground">${esc(d)}</p></li>`)
+          .join('')}</ol><h3 class="mt-6 font-semibold">${esc(pg.guide.tipsHeading)}</h3><ul class="mt-2 list-disc space-y-2 ps-5 text-sm text-muted-foreground">${pg.guide.tips
+          .map((t) => `<li>${esc(t)}</li>`)
+          .join('')}</ul><h3 class="mt-6 font-semibold">${pg.lang === 'ar' ? 'أدوات ذات صلة' : 'Related tools'}</h3><p class="mt-2 flex flex-wrap gap-3 text-sm">${pg.guide.related
+          .map((r) => `<a class="underline" href="${prefix}${r}">${esc(toolLinkNames[r] ? toolLinkNames[r][pg.lang === 'ar' ? 'ar' : 'en'] : r)}</a>`)
+          .join('')}</p></section>`
+      : '';
+
     const featuresHtml = pg.features
       ? `<section class="mt-8"><h2 class="text-2xl font-semibold">${pg.lang === 'ar' ? 'المميزات' : 'Features'}</h2><ul class="mt-3 grid gap-2 sm:grid-cols-2">${pg.features
           .map((f) => `<li class="rounded-lg bg-secondary px-3 py-2 text-sm">${esc(f)}</li>`)
@@ -330,7 +342,7 @@ ${pg.arAlternate ? `<a href="${altHref}" class="font-medium text-foreground">${e
 <p class="mt-4 text-lg text-muted-foreground">${esc(pg.sub)}</p>
 ${articleHtml}
 ${featuresHtml}
-${pg.article ? '' : `<section class="mt-10"><h2 class="text-2xl font-semibold">${esc(L.heading)}</h2><ol class="mt-4 space-y-3">${howToRows}</ol></section>`}
+${pg.guide ? guideHtml : pg.article ? '' : `<section class="mt-10"><h2 class="text-2xl font-semibold">${esc(L.heading)}</h2><ol class="mt-4 space-y-3">${howToRows}</ol></section>`}
 ${faqHtml}
 <p class="mt-10 rounded-xl bg-secondary p-4 text-sm text-muted-foreground">${esc(pg.isAi ? L.privacyAi : L.privacy)}</p>
 </main>

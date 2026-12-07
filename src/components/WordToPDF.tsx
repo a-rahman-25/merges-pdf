@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { formatFileSize } from '@/lib/pdf-utils';
 import { logToolUsage } from '@/lib/analytics';
+import { useI18n } from '@/hooks/useI18n';
 
 /*
  * Word -> PDF, fully in the browser.
@@ -50,6 +51,7 @@ const buildDocument = (bodyHtml: string, title: string) => `<!doctype html>
 <body>${addAutoDir(bodyHtml)}</body></html>`;
 
 const WordToPDF = () => {
+  const { t } = useI18n();
   const [file, setFile] = useState<{ file: File; name: string; size: number } | null>(null);
   const [processing, setProcessing] = useState(false);
   const [docHtml, setDocHtml] = useState<string | null>(null);
@@ -130,8 +132,8 @@ const WordToPDF = () => {
               <FileText className="h-8 w-8 text-primary" />
             </div>
             <div>
-              <p className="text-lg font-display font-semibold text-foreground">Select a Word document</p>
-              <p className="mt-1 text-sm text-muted-foreground">Convert .docx to PDF — keeps headings, tables, images and Arabic text</p>
+              <p className="text-lg font-display font-semibold text-foreground">{t('w2p.select')}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{t('w2p.selectSub')}</p>
             </div>
           </div>
         </motion.div>
@@ -140,7 +142,7 @@ const WordToPDF = () => {
           <div className="flex items-center justify-between px-1">
             <p className="text-sm font-medium text-muted-foreground">{file.name}</p>
             <button onClick={reset} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">
-              <RotateCcw className="h-3.5 w-3.5" /> Clear
+              <RotateCcw className="h-3.5 w-3.5" /> {t('w2p.clear')}
             </button>
           </div>
           <div className="flex items-center gap-3 rounded-xl bg-card p-3 pr-4 border border-border">
@@ -155,28 +157,25 @@ const WordToPDF = () => {
 
           {!docHtml ? (
             <Button onClick={handleConvert} disabled={processing} size="lg" className="w-full gap-2 text-base font-display font-semibold h-14 rounded-xl">
-              {processing ? (<><Loader2 className="h-5 w-5 animate-spin" />Converting…</>) : (<><FileText className="h-5 w-5" />Convert to PDF</>)}
+              {processing ? (<><Loader2 className="h-5 w-5 animate-spin" />{t('w2p.converting')}</>) : (<><FileText className="h-5 w-5" />{t('w2p.convert')}</>)}
             </Button>
           ) : (
             <div className="space-y-3">
               <iframe
                 ref={frameRef}
-                title="Document preview"
+                title={t('w2p.preview')}
                 srcDoc={docHtml}
                 className="h-[480px] w-full rounded-xl border border-border bg-white"
               />
               {warnings > 0 && (
-                <p className="px-1 text-xs text-muted-foreground">Some advanced Word formatting (like text boxes or custom fonts) may look slightly different.</p>
+                <p className="px-1 text-xs text-muted-foreground">{t('w2p.warn')}</p>
               )}
               <Button onClick={handleSavePdf} size="lg" className="w-full gap-2 text-base font-display font-semibold h-14 rounded-xl">
-                <Printer className="h-5 w-5" /> Save as PDF
+                <Printer className="h-5 w-5" /> {t('w2p.save')}
               </Button>
               <div className="flex gap-2 rounded-xl bg-secondary p-3 text-xs text-muted-foreground">
                 <Info className="mt-0.5 h-4 w-4 shrink-0" />
-                <p>
-                  In the window that opens, choose <strong>“Save as PDF”</strong> as the printer/destination, then click Save.
-                  On iPhone, tap <strong>Share → Save to Files</strong>. Your file never leaves your device.
-                </p>
+                <p>{t('w2p.help')}</p>
               </div>
             </div>
           )}

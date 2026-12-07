@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FileUp } from 'lucide-react';
+import { useI18n } from '@/hooks/useI18n';
 
 interface DropZoneProps {
   onFiles: (files: File[]) => void;
@@ -12,6 +13,13 @@ interface DropZoneProps {
 
 const DropZone = ({ onFiles, disabled, accept = '.pdf', label, sublabel }: DropZoneProps) => {
   const [dragOver, setDragOver] = useState(false);
+  const { t } = useI18n();
+  // Custom labels are passed in English; translate the known ones, keep anything else as-is.
+  const tr = (s?: string) => {
+    if (!s) return s;
+    const v = t(`dz.l.${s}`);
+    return v === `dz.l.${s}` ? s : v;
+  };
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleDrop = useCallback(
@@ -41,7 +49,7 @@ const DropZone = ({ onFiles, disabled, accept = '.pdf', label, sublabel }: DropZ
     <motion.div
       role="button"
       tabIndex={0}
-      aria-label={label || 'Drop files here or click to browse'}
+      aria-label={tr(label) || t('dz.aria')}
       aria-disabled={disabled}
       onKeyDown={(e) => {
         if ((e.key === 'Enter' || e.key === ' ') && !disabled) {
@@ -89,10 +97,10 @@ const DropZone = ({ onFiles, disabled, accept = '.pdf', label, sublabel }: DropZ
           </div>
           <div>
             <p className="text-base sm:text-lg font-display font-semibold text-foreground">
-              {dragOver ? (label ? `Drop your files here` : 'Drop your PDFs here') : (label || 'Drag & drop PDFs here')}
+              {dragOver ? (label ? t('dz.titleDropFiles') : t('dz.titleDrop')) : (tr(label) || t('dz.title'))}
             </p>
             <p className="mt-1 text-xs sm:text-sm text-muted-foreground">
-              {sublabel || 'or click to browse · multiple files supported'}
+              {tr(sublabel) || t('dz.sub')}
             </p>
           </div>
         </motion.div>

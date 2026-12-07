@@ -6,11 +6,12 @@ import DropZone from '@/components/DropZone';
 import { Button } from '@/components/ui/button';
 import { getPageCount, downloadBlob, formatFileSize, SUPPORT_EMAIL } from '@/lib/pdf-utils';
 import { compressPdf, type CompressionLevel } from '@/lib/pdf-compress';
+import { useI18n } from '@/hooks/useI18n';
 
-const LEVEL_OPTIONS: { value: CompressionLevel; label: string; hint: string }[] = [
-  { value: 'low', label: 'Light', hint: 'Lossless · text stays selectable' },
-  { value: 'medium', label: 'Recommended', hint: 'Good quality · big savings on scans' },
-  { value: 'high', label: 'Maximum', hint: 'Smallest file · lower image quality' },
+const LEVEL_OPTIONS: { value: CompressionLevel; key: string }[] = [
+  { value: 'low', key: 'cmp.low' },
+  { value: 'medium', key: 'cmp.medium' },
+  { value: 'high', key: 'cmp.high' },
 ];
 import { addHistory } from '@/lib/processing-history';
 import { logToolUsage } from '@/lib/analytics';
@@ -21,6 +22,7 @@ import PDFPreviewDownload from '@/components/PDFPreviewDownload';
 const PDFCompressor = () => {
   const [file, setFile] = useState<{ file: File; name: string; size: number; pageCount: number | null } | null>(null);
   const [compressing, setCompressing] = useState(false);
+  const { t } = useI18n();
   const [level, setLevel] = useState<CompressionLevel>('medium');
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [rasterized, setRasterized] = useState(false);
@@ -77,9 +79,9 @@ const PDFCompressor = () => {
         {file && !result && (
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
             <div className="flex items-center justify-between px-1">
-              <p className="text-sm font-medium text-muted-foreground">Selected file</p>
+              <p className="text-sm font-medium text-muted-foreground">{t('cmp.selected')}</p>
               <button onClick={reset} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">
-                <RotateCcw className="h-3.5 w-3.5" /> Change file
+                <RotateCcw className="h-3.5 w-3.5" /> {t('cmp.change')}
               </button>
             </div>
             <div className="flex items-center gap-3 rounded-xl bg-card p-3 pr-4 border border-border">
@@ -90,7 +92,7 @@ const PDFCompressor = () => {
                 <p className="truncate text-sm font-medium text-foreground">{file.name}</p>
                 <p className="text-xs text-muted-foreground">
                   {formatFileSize(file.size)}
-                  {file.pageCount !== null && ` · ${file.pageCount} page${file.pageCount !== 1 ? 's' : ''}`}
+                  {file.pageCount !== null && ` · ${t(file.pageCount === 1 ? 'cmp.page1' : 'cmp.pages').replace('{n}', String(file.pageCount))}`}
                 </p>
               </div>
             </div>
@@ -105,17 +107,17 @@ const PDFCompressor = () => {
                   onClick={() => setLevel(opt.value)}
                   className={`rounded-xl border p-3 text-left transition-colors ${level === opt.value ? 'border-primary bg-primary/10' : 'border-border bg-card hover:border-primary/50'}`}
                 >
-                  <p className="text-sm font-semibold text-foreground">{opt.label}</p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">{opt.hint}</p>
+                  <p className="text-sm font-semibold text-foreground">{t(opt.key)}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">{t(`${opt.key}.hint`)}</p>
                 </button>
               ))}
             </div>
             {level !== 'low' && (
-              <p className="px-1 text-xs text-muted-foreground">Recommended and Maximum turn each page into an image, so text in the result can't be selected or searched.</p>
+              <p className="px-1 text-xs text-muted-foreground">{t('cmp.rasterNote')}</p>
             )}
             <motion.div layout className="pt-2">
               <Button onClick={handleCompress} disabled={compressing} size="lg" className="w-full gap-2 text-base font-display font-semibold h-14 rounded-xl">
-                {compressing ? (<><Loader2 className="h-5 w-5 animate-spin" />{progress ? `Compressing page ${progress.done} of ${progress.total}…` : 'Compressing…'}</>) : (<><Minimize2 className="h-5 w-5" />Compress PDF</>)}
+                {compressing ? (<><Loader2 className="h-5 w-5 animate-spin" />{progress ? t('cmp.page').replace('{done}', String(progress.done)).replace('{total}', String(progress.total)) : t('cmp.working')}</>) : (<><Minimize2 className="h-5 w-5" />{t('cmp.button')}</>)}
               </Button>
             </motion.div>
           </motion.div>
@@ -128,16 +130,16 @@ const PDFCompressor = () => {
               defaultFilename={file.name.replace(/\.pdf$/i, '_compressed.pdf')}
               onDownload={(filename) => triggerDownload(filename)}
               summaryItems={[
-                { label: 'Original Size', value: formatFileSize(result.originalSize) },
-                { label: 'Compressed Size', value: formatFileSize(result.newSize) },
-                { label: 'Reduction', value: `${((1 - result.newSize / result.originalSize) * 100).toFixed(1)}%` },
+                { label: t('cmp.original'), value: formatFileSize(result.originalSize) },
+                { label: t('cmp.new'), value: formatFileSize(result.newSize) },
+                { label: t('cmp.reduction'), value: `${((1 - result.newSize / result.originalSize) * 100).toFixed(1)}%` },
               ]}
             />
             {rasterized && (
-              <p className="text-center text-xs text-muted-foreground">Pages were converted to images to reduce size — text is no longer selectable.</p>
+              <p className="text-center text-xs text-muted-foreground">{t('cmp.rasterDone')}</p>
             )}
             <div className="flex justify-center">
-              <Button onClick={reset} variant="outline" className="rounded-xl"><RotateCcw className="mr-2 h-4 w-4" /> Start Over</Button>
+              <Button onClick={reset} variant="outline" className="rounded-xl"><RotateCcw className="mr-2 h-4 w-4" /> {t('cmp.startOver')}</Button>
             </div>
           </motion.div>
         )}

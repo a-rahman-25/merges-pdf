@@ -17,6 +17,7 @@ import { useReviewBeforeDownload } from '@/hooks/useReviewBeforeDownload';
 import ReviewDialog from '@/components/ReviewDialog';
 import PreDownloadSummary from '@/components/PreDownloadSummary';
 import { logToolUsage } from '@/lib/analytics';
+import { useTx } from '@/hooks/useTx';
 
 // @ts-ignore
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.mjs', import.meta.url).href;
@@ -582,6 +583,7 @@ async function buildDocxFromBlocks(blocks: Block[], sourceName: string, lowConfT
 }
 
 const PDFToWord = () => {
+  const tx = useTx();
   const [file, setFile] = useState<{ file: File; name: string; size: number } | null>(null);
   const [processing, setProcessing] = useState(false);
   const [progress, setProgress] = useState<string>('');
@@ -627,7 +629,7 @@ const PDFToWord = () => {
     // Rebuild docx with any user edits applied
     const blob = await buildDocxFromBlocks(result.blocks, file.name, lowConfThreshold);
     saveAs(blob, filename || `${baseName}.docx`);
-    toast.success('Word file downloaded!');
+    toast.success(tx('Word file downloaded!'));
   }, [result, file, lowConfThreshold]);
 
   const downloadTxt = useCallback(() => {
@@ -644,7 +646,7 @@ const PDFToWord = () => {
       ).join('\n');
     const blob = new Blob([`Converted from: ${file.name}\n${txt}`], { type: 'text/plain;charset=utf-8' });
     saveAs(blob, `${baseName}.txt`);
-    toast.success('Text file downloaded!');
+    toast.success(tx('Text file downloaded!'));
   }, [result, file]);
 
   const { showReview, triggerDownload, handleSubmit, handleSkip } = useReviewBeforeDownload(doDownload);
@@ -652,28 +654,28 @@ const PDFToWord = () => {
   const handleFile = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (!f) return;
-    if (f.type !== 'application/pdf') { toast.error('Please select a PDF file.'); return; }
+    if (f.type !== 'application/pdf') { toast.error(tx('Please select a PDF file.')); return; }
     setFile({ file: f, name: f.name, size: f.size });
     setResult(null);
-    toast.success(`Selected: ${f.name}`);
+    toast.success(tx('Selected: {name}', { name: f.name }));
     e.target.value = '';
   }, []);
 
   const handleCancel = async () => {
     cancelRef.current = true;
-    setProgress('Cancelling…');
+    setProgress(tx('Cancelling…'));
     if (workerRef.current) {
       try { await workerRef.current.terminate(); } catch {}
       workerRef.current = null;
     }
-    toast.info('Conversion cancelled.');
+    toast.info(tx('Conversion cancelled.'));
   };
 
   const handleConvert = async () => {
     if (!file) return;
     cancelRef.current = false;
     setProcessing(true);
-    setProgress('Reading PDF…');
+    setProgress(tx('Reading PDF…'));
     const checkCancel = () => { if (cancelRef.current) throw new Error('__cancelled__'); };
 
     try {
@@ -689,7 +691,7 @@ const PDFToWord = () => {
 
       for (let i = 1; i <= pageCount; i++) {
         checkCancel();
-        setProgress(`Extracting page ${i} of ${pageCount}…`);
+        setProgress(tx('Extracting page {i} of {n}…', { i, n: pageCount }));
         const page = await pdf.getPage(i);
         const viewport = page.getViewport({ scale: 1 });
         const content = await page.getTextContent();
@@ -798,7 +800,7 @@ const PDFToWord = () => {
       }
 
       checkCancel();
-      setProgress('Building Word document…');
+      setProgress(tx('Building Word document…'));
       const blob = await buildDocxFromBlocks(blocks, file.name, lowConfThreshold);
       const rawText = `Converted from: ${file.name}\n` + txtParts.join('\n');
 
@@ -811,7 +813,7 @@ const PDFToWord = () => {
       logToolUsage('PDF to Word', '/pdf-to-word');
     } catch (err: any) {
       if (err?.message !== '__cancelled__') {
-        toast.error('Failed to convert PDF to Word.');
+        toast.error(tx('Failed to convert PDF to Word.'));
         console.error(err);
       }
     } finally {
@@ -836,8 +838,8 @@ const PDFToWord = () => {
           <div className="flex flex-col items-center gap-4">
             <div className="rounded-xl bg-primary/10 p-4"><FileText className="h-8 w-8 text-primary" /></div>
             <div>
-              <p className="text-lg font-display font-semibold text-foreground">Select a PDF to convert</p>
-              <p className="mt-1 text-sm text-muted-foreground">Convert PDF to Microsoft Word (.docx) format</p>
+              <p className="text-lg font-display font-semibold text-foreground">{tx('Select a PDF to convert')}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{tx('Convert PDF to Microsoft Word (.docx) format')}</p>
             </div>
           </div>
         </motion.div>
@@ -846,7 +848,7 @@ const PDFToWord = () => {
           <div className="flex items-center justify-between px-1">
             <p className="text-sm font-medium text-muted-foreground">{file.name}</p>
             <button onClick={reset} disabled={processing} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50">
-              <RotateCcw className="h-3.5 w-3.5" /> Clear
+              <RotateCcw className="h-3.5 w-3.5" /> {tx('Clear')}
             </button>
           </div>
           <div className="flex items-center gap-3 rounded-xl bg-card p-3 pr-4 border border-border">
@@ -861,18 +863,18 @@ const PDFToWord = () => {
 
           <div className="rounded-xl border border-border bg-card p-4 space-y-4">
             <div className="flex items-center gap-2 text-sm font-display font-semibold text-foreground">
-              <ScanText className="h-4 w-4 text-primary" /> Conversion settings
+              <ScanText className="h-4 w-4 text-primary" /> {tx('Conversion settings')}
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="ocr-lang" className="text-xs flex items-center gap-1.5 text-muted-foreground">
-                <Languages className="h-3.5 w-3.5" /> OCR language (used for scanned pages)
+                <Languages className="h-3.5 w-3.5" /> {tx('OCR language (used for scanned pages)')}
               </Label>
               <Select value={ocrLang} onValueChange={setOcrLang} disabled={processing}>
                 <SelectTrigger id="ocr-lang" className="w-full"><SelectValue /></SelectTrigger>
                 <SelectContent className="max-h-72">
                   {OCR_LANGUAGES.map((l) => (
-                    <SelectItem key={l.code} value={l.code}>{l.label}</SelectItem>
+                    <SelectItem key={l.code} value={l.code}>{tx(l.label)}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -881,9 +883,9 @@ const PDFToWord = () => {
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-0.5">
                 <Label htmlFor="preprocess" className="text-xs flex items-center gap-1.5 text-foreground">
-                  <Wand2 className="h-3.5 w-3.5" /> Image preprocessing
+                  <Wand2 className="h-3.5 w-3.5" /> {tx('Image preprocessing')}
                 </Label>
-                <p className="text-[11px] text-muted-foreground">Grayscale + auto-threshold for cleaner scans</p>
+                <p className="text-[11px] text-muted-foreground">{tx('Grayscale + auto-threshold for cleaner scans')}</p>
               </div>
               <Switch id="preprocess" checked={preprocess} onCheckedChange={setPreprocess} disabled={processing} />
             </div>
@@ -891,9 +893,9 @@ const PDFToWord = () => {
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-0.5">
                 <Label htmlFor="embed-images" className="text-xs flex items-center gap-1.5 text-foreground">
-                  <ImageIcon className="h-3.5 w-3.5" /> Extract embedded images
+                  <ImageIcon className="h-3.5 w-3.5" /> {tx('Extract embedded images')}
                 </Label>
-                <p className="text-[11px] text-muted-foreground">Embeds every image from the PDF inside the Word file</p>
+                <p className="text-[11px] text-muted-foreground">{tx('Embeds every image from the PDF inside the Word file')}</p>
               </div>
               <Switch id="embed-images" checked={embedImages} onCheckedChange={setEmbedImages} disabled={processing} />
             </div>
@@ -905,27 +907,27 @@ const PDFToWord = () => {
                 <Loader2 className="h-5 w-5 animate-spin" />{progress || 'Converting…'}
               </Button>
               <Button onClick={handleCancel} variant="outline" size="lg" className="w-full gap-2 h-12 rounded-xl">
-                <X className="h-4 w-4" /> Cancel
+                <X className="h-4 w-4" /> {tx('Cancel')}
               </Button>
             </div>
           ) : (
             <Button onClick={handleConvert} size="lg" className="w-full gap-2 text-base font-display font-semibold h-14 rounded-xl">
-              <FileText className="h-5 w-5" /> Convert to Word
+              <FileText className="h-5 w-5" /> {tx('Convert to Word')}
             </Button>
           )}
         </motion.div>
       ) : (
         <div className="space-y-3">
           <PreDownloadSummary
-            title="Converted to Word"
+            title={tx('Converted to Word')}
             items={[
-              { label: 'Source', value: file.name },
-              { label: 'Pages', value: `${result.pageCount}` },
-              { label: 'OCR pages', value: result.ocrPages > 0 ? `${result.ocrPages} (${OCR_LANGUAGES.find(l => l.code === ocrLang)?.label})` : 'None — native text' },
-              { label: 'Multi-column pages', value: result.multiColPages > 0 ? `${result.multiColPages}` : 'None' },
-              { label: 'Embedded images', value: result.imageCount > 0 ? `${result.imageCount}` : 'None' },
-              { label: 'Low-confidence OCR lines', value: lowConfIndices.length > 0 ? `${lowConfIndices.length} — review below` : 'None' },
-              { label: 'Output', value: `${file.name.replace(/\.pdf$/i, '.docx')}` },
+              { label: tx('Source'), value: file.name },
+              { label: tx('Pages'), value: `${result.pageCount}` },
+              { label: tx('OCR pages'), value: result.ocrPages > 0 ? `${result.ocrPages} (${tx(OCR_LANGUAGES.find(l => l.code === ocrLang)?.label || '')})` : tx('None — native text') },
+              { label: tx('Multi-column pages'), value: result.multiColPages > 0 ? `${result.multiColPages}` : tx('None') },
+              { label: tx('Embedded images'), value: result.imageCount > 0 ? `${result.imageCount}` : tx('None') },
+              { label: tx('Low-confidence OCR lines'), value: lowConfIndices.length > 0 ? `${lowConfIndices.length} — review below` : tx('None') },
+              { label: tx('Output'), value: `${file.name.replace(/\.pdf$/i, '.docx')}` },
             ]}
             onDownload={triggerDownload}
           />
@@ -949,7 +951,7 @@ const PDFToWord = () => {
                   <div className="rounded-lg border border-border bg-background p-3 space-y-2">
                     <div className="flex items-center justify-between text-xs">
                       <Label className="flex items-center gap-1.5 text-foreground">
-                        <Gauge className="h-3.5 w-3.5 text-primary" /> Low-confidence threshold
+                        <Gauge className="h-3.5 w-3.5 text-primary" /> {tx('Low-confidence threshold')}
                       </Label>
                       <span className="font-mono font-medium text-foreground">{lowConfThreshold}%</span>
                     </div>
@@ -960,12 +962,12 @@ const PDFToWord = () => {
                       max={95}
                       step={1}
                     />
-                    <p className="text-[11px] text-muted-foreground">Lines scoring below this are flagged for review and highlighted in the Word file.</p>
+                    <p className="text-[11px] text-muted-foreground">{tx('Lines scoring below this are flagged for review and highlighted in the Word file.')}</p>
                   </div>
 
                   <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
                     <p className="text-xs text-muted-foreground">
-                      Edit any line to correct it before downloading. Changes apply to the Word file.
+                      {tx('Edit any line to correct it before downloading. Changes apply to the Word file.')}
                     </p>
                   {lowConfIndices.map((idx) => {
                     const b = result.blocks[idx];
@@ -994,10 +996,10 @@ const PDFToWord = () => {
           )}
 
           <Button onClick={downloadTxt} variant="outline" size="lg" className="w-full gap-2 h-12 rounded-xl">
-            <FileDown className="h-4 w-4" /> Download extracted text (.txt)
+            <FileDown className="h-4 w-4" /> {tx('Download extracted text (.txt)')}
           </Button>
           <Button onClick={reset} variant="ghost" size="sm" className="w-full">
-            <RotateCcw className="h-3.5 w-3.5 mr-1.5" /> Convert another PDF
+            <RotateCcw className="h-3.5 w-3.5 mr-1.5" /> {tx('Convert another PDF')}
           </Button>
         </div>
       )}

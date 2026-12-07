@@ -11,10 +11,12 @@ import { getPageCount, splitPDF, extractPages, downloadBlob, formatFileSize, SUP
 import { useReviewBeforeDownload } from '@/hooks/useReviewBeforeDownload';
 import ReviewDialog from '@/components/ReviewDialog';
 import PDFPreviewDownload from '@/components/PDFPreviewDownload';
+import { useTx } from '@/hooks/useTx';
 
 type SplitMode = 'all' | 'range';
 
 const PDFSplitter = () => {
+  const tx = useTx();
   const [file, setFile] = useState<{ file: File; name: string; size: number; pageCount: number | null } | null>(null);
   const [splitting, setSplitting] = useState(false);
   const [splitDone, setSplitDone] = useState(false);
@@ -27,7 +29,7 @@ const PDFSplitter = () => {
     if (!rangeResult || !file) return;
     const baseName = file.name.replace(/\.pdf$/i, '');
     downloadBlob(rangeResult.data, filename || `${baseName}_pages_${rangeInput.replace(/\s/g, '')}.pdf`);
-    toast.success('Downloaded!');
+    toast.success(tx('Downloaded!'));
   }, [rangeResult, file, rangeInput]);
 
   const { showReview, triggerDownload, handleSubmit, handleSkip } = useReviewBeforeDownload(doRangeDownload, 'PDF Splitter');
@@ -41,7 +43,7 @@ const PDFSplitter = () => {
     setSplitDone(false);
     setResults([]);
     setRangeResult(null);
-    toast.success(`Selected: ${f.name}`);
+    toast.success(tx('Selected: {name}', { name: f.name }));
   }, []);
 
   const parseRange = (input: string, max: number): number[] => {
@@ -61,18 +63,18 @@ const PDFSplitter = () => {
     if (!file) return;
 
     if (splitMode === 'all') {
-      if (file.pageCount !== null && file.pageCount < 2) { toast.error('This PDF has only one page — nothing to split.'); return; }
+      if (file.pageCount !== null && file.pageCount < 2) { toast.error(tx('This PDF has only one page — nothing to split.')); return; }
       setSplitting(true);
       try {
         const pages = await splitPDF(file.file);
         setResults(pages);
         setSplitDone(true);
         trackToolUsage('pdf_splitter', 'split_all', { page_count: pages.length });
-        toast.success(`Split into ${pages.length} pages!`);
+        toast.success(tx('Split into {n} pages!', { n: pages.length }));
         addHistory({ toolName: 'PDF Splitter', toolPath: '/split', fileName: file.name, outputName: `${pages.length} pages`, fileSize: file.size });
         logToolUsage('PDF Splitter', '/split');
       } catch (err) {
-        toast.error(`Failed to split PDF. Contact ${SUPPORT_EMAIL} for help.`);
+        toast.error(tx('Failed to split PDF. Contact {email} for help.', { email: SUPPORT_EMAIL }));
         console.error(err);
       } finally {
         setSplitting(false);
@@ -80,17 +82,17 @@ const PDFSplitter = () => {
     } else {
       const max = file.pageCount ?? 9999;
       const indices = parseRange(rangeInput, max);
-      if (indices.length === 0) { toast.error('Enter valid page numbers, e.g. "1-3, 5"'); return; }
+      if (indices.length === 0) { toast.error(tx('Enter valid page numbers, e.g. "1-3, 5"')); return; }
       setSplitting(true);
       try {
         const data = await extractPages(file.file, indices);
         setRangeResult({ data, count: indices.length });
         setSplitDone(true);
         trackToolUsage('pdf_splitter', 'extract_range', { page_count: indices.length });
-        toast.success(`Extracted ${indices.length} page${indices.length > 1 ? 's' : ''}!`);
+        toast.success(tx('Extracted {n} page(s)!', { n: indices.length }));
         addHistory({ toolName: 'PDF Splitter', toolPath: '/split', fileName: file.name, outputName: `extracted_${indices.length}_pages.pdf`, fileSize: data.length });
       } catch (err) {
-        toast.error(`Failed to extract pages. Contact ${SUPPORT_EMAIL} for help.`);
+        toast.error(tx('Failed to extract pages. Contact {email} for help.', { email: SUPPORT_EMAIL }));
         console.error(err);
       } finally {
         setSplitting(false);
@@ -110,9 +112,9 @@ const PDFSplitter = () => {
         {file && (
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
             <div className="flex items-center justify-between px-1">
-              <p className="text-sm font-medium text-muted-foreground">Selected file</p>
+              <p className="text-sm font-medium text-muted-foreground">{tx('Selected file')}</p>
               <button onClick={reset} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">
-                <RotateCcw className="h-3.5 w-3.5" /> Change file
+                <RotateCcw className="h-3.5 w-3.5" /> {tx('Change file')}
               </button>
             </div>
             <div className="flex items-center gap-3 rounded-xl bg-card p-3 pr-4 border border-border">
@@ -132,14 +134,14 @@ const PDFSplitter = () => {
               <div className="space-y-3">
                 <div className="flex justify-center">
                   <div className="inline-flex rounded-lg border border-border bg-card p-0.5 gap-0.5">
-                    <button onClick={() => setSplitMode('all')} className={`rounded-md px-4 py-2 text-sm font-semibold transition-all ${splitMode === 'all' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}>All Pages</button>
-                    <button onClick={() => setSplitMode('range')} className={`rounded-md px-4 py-2 text-sm font-semibold transition-all ${splitMode === 'range' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}>Page Range</button>
+                    <button onClick={() => setSplitMode('all')} className={`rounded-md px-4 py-2 text-sm font-semibold transition-all ${splitMode === 'all' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}>{tx('All Pages')}</button>
+                    <button onClick={() => setSplitMode('range')} className={`rounded-md px-4 py-2 text-sm font-semibold transition-all ${splitMode === 'range' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}>{tx('Page Range')}</button>
                   </div>
                 </div>
                 {splitMode === 'range' && (
                   <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="space-y-1.5">
                     <Input placeholder={`e.g. 1-3, 5, 8-10 (max ${file.pageCount ?? '?'})`} value={rangeInput} onChange={(e) => setRangeInput(e.target.value)} className="text-center font-mono" />
-                    <p className="text-xs text-muted-foreground text-center">Pages will be extracted into a single PDF</p>
+                    <p className="text-xs text-muted-foreground text-center">{tx('Pages will be extracted into a single PDF')}</p>
                   </motion.div>
                 )}
               </div>
@@ -148,7 +150,7 @@ const PDFSplitter = () => {
             {!splitDone && (
               <motion.div layout className="pt-2">
                 <Button onClick={handleSplit} disabled={splitting} size="lg" className="w-full gap-2 text-base font-display font-semibold h-14 rounded-xl">
-                  {splitting ? (<><Loader2 className="h-5 w-5 animate-spin" />{splitMode === 'range' ? 'Extracting…' : 'Splitting…'}</>) : (<><Scissors className="h-5 w-5" />{splitMode === 'range' ? 'Extract Pages' : 'Split into Pages'}</>)}
+                  {splitting ? (<><Loader2 className="h-5 w-5 animate-spin" />{splitMode === 'range' ? tx('Extracting…') : tx('Splitting…')}</>) : (<><Scissors className="h-5 w-5" />{splitMode === 'range' ? tx('Extract Pages') : tx('Split into Pages')}</>)}
                 </Button>
               </motion.div>
             )}
@@ -170,7 +172,7 @@ const PDFSplitter = () => {
                   ))}
                 </div>
                 <Button onClick={downloadAll} size="lg" className="w-full gap-2 text-base font-display font-semibold h-14 rounded-xl">
-                  <Download className="h-5 w-5" /> Download All Pages
+                  <Download className="h-5 w-5" /> {tx('Download All Pages')}
                 </Button>
               </motion.div>
             )}
@@ -183,12 +185,12 @@ const PDFSplitter = () => {
                   defaultFilename={`${file.name.replace(/\.pdf$/i, '')}_pages_${rangeInput.replace(/\s/g, '')}.pdf`}
                   onDownload={(filename) => triggerDownload(filename)}
                   summaryItems={[
-                    { label: 'Pages Extracted', value: `${rangeResult.count}` },
-                    { label: 'Output Size', value: formatFileSize(rangeResult.data.length) },
+                    { label: tx('Pages Extracted'), value: `${rangeResult.count}` },
+                    { label: tx('Output Size'), value: formatFileSize(rangeResult.data.length) },
                   ]}
                 />
                 <div className="flex justify-center">
-                  <Button onClick={reset} variant="outline" className="rounded-xl"><RotateCcw className="mr-2 h-4 w-4" /> Start Over</Button>
+                  <Button onClick={reset} variant="outline" className="rounded-xl"><RotateCcw className="mr-2 h-4 w-4" /> {tx('Start Over')}</Button>
                 </div>
               </motion.div>
             )}

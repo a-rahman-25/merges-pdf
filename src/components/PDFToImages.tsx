@@ -8,10 +8,12 @@ import { getPageCount, formatFileSize, SUPPORT_EMAIL } from '@/lib/pdf-utils';
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
 import { logToolUsage } from '@/lib/analytics';
+import { useTx } from '@/hooks/useTx';
 
 type ImageFormat = 'png' | 'jpg';
 
 const PDFToImages = () => {
+  const tx = useTx();
   const [file, setFile] = useState<{ file: File; name: string; size: number; pageCount: number | null } | null>(null);
   const [converting, setConverting] = useState(false);
   const [format, setFormat] = useState<ImageFormat>('png');
@@ -25,7 +27,7 @@ const PDFToImages = () => {
     try { pageCount = await getPageCount(f); } catch {}
     setFile({ file: f, name: f.name, size: f.size, pageCount });
     setImages([]);
-    toast.success(`Selected: ${f.name}`);
+    toast.success(tx('Selected: {name}', { name: f.name }));
   }, []);
 
   const handleConvert = async () => {
@@ -55,9 +57,9 @@ const PDFToImages = () => {
       }
 
       setImages(results);
-      toast.success(`Converted ${results.length} pages to ${format.toUpperCase()}!`);
+      toast.success(tx('Converted {n} pages to {fmt}!', { n: results.length, fmt: format.toUpperCase() }));
     } catch (err) {
-      toast.error(`Failed to convert. Contact ${SUPPORT_EMAIL} for help.`);
+      toast.error(tx('Failed to convert. Contact {email} for help.', { email: SUPPORT_EMAIL }));
       console.error(err);
     } finally {
       setConverting(false);
@@ -80,7 +82,7 @@ const PDFToImages = () => {
     }
     const blob = await zip.generateAsync({ type: 'blob' });
     saveAs(blob, `${file!.name.replace(/\.pdf$/i, '')}_images.zip`);
-    toast.success('Downloaded ZIP!');
+    toast.success(tx('Downloaded ZIP!'));
     logToolUsage('PDF to Images', '/pdf-to-images');
   };
 
@@ -101,9 +103,9 @@ const PDFToImages = () => {
         {file && images.length === 0 && (
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
             <div className="flex items-center justify-between px-1">
-              <p className="text-sm font-medium text-muted-foreground">Selected file</p>
+              <p className="text-sm font-medium text-muted-foreground">{tx('Selected file')}</p>
               <button onClick={reset} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">
-                <RotateCcw className="h-3.5 w-3.5" /> Change file
+                <RotateCcw className="h-3.5 w-3.5" /> {tx('Change file')}
               </button>
             </div>
             <div className="flex items-center gap-3 rounded-xl bg-card p-3 pr-4 border border-border">
@@ -121,7 +123,7 @@ const PDFToImages = () => {
 
             <div className="flex flex-wrap items-center justify-center gap-4">
               <div className="flex items-center gap-2">
-                <span className="text-sm text-muted-foreground">Format:</span>
+                <span className="text-sm text-muted-foreground">{tx('Format:')}</span>
                 <div className="inline-flex rounded-lg border border-border bg-card p-0.5 gap-0.5">
                   {(['png', 'jpg'] as const).map((f) => (
                     <button key={f} onClick={() => setFormat(f)}
@@ -132,7 +134,7 @@ const PDFToImages = () => {
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-sm text-muted-foreground">Quality:</span>
+                <span className="text-sm text-muted-foreground">{tx('Quality:')}</span>
                 <div className="inline-flex rounded-lg border border-border bg-card p-0.5 gap-0.5">
                   {[1, 2, 3].map((s) => (
                     <button key={s} onClick={() => setScale(s)}
@@ -146,7 +148,7 @@ const PDFToImages = () => {
 
             <motion.div layout className="pt-2">
               <Button onClick={handleConvert} disabled={converting} size="lg" className="w-full gap-2 text-base font-display font-semibold h-14 rounded-xl">
-                {converting ? (<><Loader2 className="h-5 w-5 animate-spin" />Converting…</>) : (<><ImageIcon className="h-5 w-5" />Convert to Images</>)}
+                {converting ? (<><Loader2 className="h-5 w-5 animate-spin" />{tx('Converting…')}</>) : (<><ImageIcon className="h-5 w-5" />{tx('Convert to Images')}</>)}
               </Button>
             </motion.div>
           </motion.div>
@@ -157,7 +159,7 @@ const PDFToImages = () => {
             <div className="flex items-center justify-between">
               <p className="text-sm font-medium text-foreground">{images.length} image{images.length !== 1 ? 's' : ''} generated</p>
               <Button onClick={downloadAll} size="sm" className="rounded-xl gap-1.5">
-                <Download className="h-4 w-4" /> Download {images.length > 1 ? 'All (ZIP)' : ''}
+                <Download className="h-4 w-4" /> Download {images.length > 1 ? tx('All (ZIP)') : ''}
               </Button>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -172,7 +174,7 @@ const PDFToImages = () => {
               ))}
             </div>
             <div className="flex justify-center">
-              <Button onClick={reset} variant="outline" className="rounded-xl"><RotateCcw className="mr-2 h-4 w-4" /> Start Over</Button>
+              <Button onClick={reset} variant="outline" className="rounded-xl"><RotateCcw className="mr-2 h-4 w-4" /> {tx('Start Over')}</Button>
             </div>
           </motion.div>
         )}

@@ -10,9 +10,11 @@ import PDFPreviewDownload from '@/components/PDFPreviewDownload';
 import ReviewDialog from '@/components/ReviewDialog';
 import { useReviewBeforeDownload } from '@/hooks/useReviewBeforeDownload';
 import { Button } from '@/components/ui/button';
-import { PDFFileItem, getPageCount, mergePDFs, downloadBlob, formatFileSize } from '@/lib/pdf-utils';
+import { PDFFileItem, getPageCount, mergePDFs, downloadBlob, formatFileSize, SUPPORT_EMAIL } from '@/lib/pdf-utils';
+import { useTx } from '@/hooks/useTx';
 
 const PDFMerger = () => {
+  const tx = useTx();
   const [files, setFiles] = useState<PDFFileItem[]>([]);
   const [merging, setMerging] = useState(false);
   const [mergedBlob, setMergedBlob] = useState<Uint8Array | null>(null);
@@ -21,7 +23,7 @@ const PDFMerger = () => {
   const doDownload = useCallback((filename?: string) => {
     if (mergedBlob) {
       downloadBlob(mergedBlob, filename || 'merged.pdf');
-      toast.success('Downloaded!');
+      toast.success(tx('Downloaded!'));
     }
   }, [mergedBlob]);
 
@@ -36,7 +38,7 @@ const PDFMerger = () => {
     }
     setFiles((prev) => [...prev, ...items]);
     setMergedBlob(null);
-    toast.success(`Added ${items.length} file${items.length > 1 ? 's' : ''}`);
+    toast.success(tx('Added {n} file(s)', { n: items.length }));
   }, []);
 
   const removeFile = useCallback((id: string) => {
@@ -58,7 +60,7 @@ const PDFMerger = () => {
   const handleDragEnd = () => setDragIndex(null);
 
   const handleMerge = async () => {
-    if (files.length < 2) { toast.error('Add at least 2 PDFs to merge'); return; }
+    if (files.length < 2) { toast.error(tx('Add at least 2 PDFs to merge')); return; }
     setMerging(true);
     try {
       const result = await mergePDFs(files.map((f) => f.file));
@@ -66,11 +68,11 @@ const PDFMerger = () => {
       const totalSizeMB = files.reduce((sum, f) => sum + f.size, 0) / (1024 * 1024);
       trackToolUsage('pdf_merger', 'merge_complete', { file_count: files.length });
       trackFileProcess('pdf_merger', files.length, Math.round(totalSizeMB * 100) / 100);
-      toast.success('PDFs merged! Review the preview below.');
+      toast.success(tx('PDFs merged! Review the preview below.'));
       addHistory({ toolName: 'PDF Merger', toolPath: '/merge', fileName: files.map(f => f.name).join(', '), outputName: 'merged.pdf', fileSize: result.byteLength });
       logToolUsage('PDF Merger', '/merge', files.length);
     } catch (err) {
-      toast.error('Failed to merge PDFs. Contact merge.pdf.st@gmail.com for help.');
+      toast.error(tx('Failed to merge PDFs. Contact {email} for help.', { email: SUPPORT_EMAIL }));
       console.error(err);
     } finally {
       setMerging(false);
@@ -90,11 +92,11 @@ const PDFMerger = () => {
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
             <div className="flex items-center justify-between px-1">
               <p className="text-sm font-medium text-muted-foreground">
-                {files.length} file{files.length !== 1 ? 's' : ''}
-                {totalPages > 0 && ` · ${totalPages} pages total`}
+                {tx('{n} file(s)', { n: files.length })}
+                {totalPages > 0 && ` · ${tx('{n} pages total', { n: totalPages })}`}
               </p>
               <button onClick={reset} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">
-                <RotateCcw className="h-3.5 w-3.5" /> Clear all
+                <RotateCcw className="h-3.5 w-3.5" /> {tx('Clear all')}
               </button>
             </div>
 
@@ -123,9 +125,9 @@ const PDFMerger = () => {
                   className="w-full gap-2 text-base font-display font-semibold h-14 rounded-xl"
                 >
                   {merging ? (
-                    <><Loader2 className="h-5 w-5 animate-spin" /> Merging…</>
+                    <><Loader2 className="h-5 w-5 animate-spin" /> {tx('Merging…')}</>
                   ) : (
-                    <><Combine className="h-5 w-5" /> Merge PDFs</>
+                    <><Combine className="h-5 w-5" /> {tx('Merge PDFs')}</>
                   )}
                 </Button>
               </motion.div>
@@ -138,13 +140,13 @@ const PDFMerger = () => {
                   defaultFilename="merged.pdf"
                   onDownload={(filename) => triggerDownload(filename)}
                   summaryItems={[
-                    { label: 'Files merged', value: `${files.length}` },
-                    { label: 'Total pages', value: `${totalPages}` },
-                    { label: 'Output size', value: formatFileSize(mergedBlob.byteLength) },
+                    { label: tx('Files merged'), value: `${files.length}` },
+                    { label: tx('Total pages'), value: `${totalPages}` },
+                    { label: tx('Output size'), value: formatFileSize(mergedBlob.byteLength) },
                   ]}
                 />
                 <div className="flex justify-center">
-                  <Button onClick={reset} variant="outline" className="rounded-xl"><RotateCcw className="mr-2 h-4 w-4" /> Start Over</Button>
+                  <Button onClick={reset} variant="outline" className="rounded-xl"><RotateCcw className="mr-2 h-4 w-4" /> {tx('Start Over')}</Button>
                 </div>
               </div>
             )}

@@ -9,6 +9,7 @@ import PDFPreviewDownload from '@/components/PDFPreviewDownload';
 import ReviewDialog from '@/components/ReviewDialog';
 import { useReviewBeforeDownload } from '@/hooks/useReviewBeforeDownload';
 import { logToolUsage } from '@/lib/analytics';
+import { useTx } from '@/hooks/useTx';
 
 interface ImageFile {
   file: File;
@@ -18,6 +19,7 @@ interface ImageFile {
 }
 
 const ImageToPDF = () => {
+  const tx = useTx();
   const [images, setImages] = useState<ImageFile[]>([]);
   const [processing, setProcessing] = useState(false);
   const [result, setResult] = useState<{ data: Uint8Array; pageCount: number } | null>(null);
@@ -28,7 +30,7 @@ const ImageToPDF = () => {
   const doDownload = useCallback((filename?: string) => {
     if (result) {
       downloadBlob(result.data, filename || 'images-combined.pdf');
-      toast.success('Downloaded!');
+      toast.success(tx('Downloaded!'));
     }
   }, [result]);
 
@@ -37,7 +39,7 @@ const ImageToPDF = () => {
   const addFiles = useCallback((newFiles: File[]) => {
     const imageFiles = newFiles.filter(f => /\.(jpe?g|png|webp)$/i.test(f.name));
     if (imageFiles.length === 0) {
-      toast.error('Please select JPG, PNG, or WEBP images.');
+      toast.error(tx('Please select JPG, PNG, or WEBP images.'));
       return;
     }
     const mapped = imageFiles.map(f => ({
@@ -90,7 +92,7 @@ const ImageToPDF = () => {
       }
       const pdfBytes = await pdf.save();
       setResult({ data: pdfBytes, pageCount: images.length });
-      toast.success(`Created PDF with ${images.length} page(s)`);
+      toast.success(tx('Created PDF with {n} page(s)', { n: images.length }));
       logToolUsage('Image to PDF', '/image-to-pdf');
     } catch (err: any) {
       toast.error(err?.message || 'Failed to create PDF');
@@ -115,13 +117,13 @@ const ImageToPDF = () => {
               defaultFilename="images-combined.pdf"
               onDownload={(filename) => triggerDownload(filename)}
               summaryItems={[
-                { label: 'Pages', value: `${result.pageCount}` },
-                { label: 'Output Size', value: formatFileSize(result.data.length) },
+                { label: tx('Pages'), value: `${result.pageCount}` },
+                { label: tx('Output Size'), value: formatFileSize(result.data.length) },
               ]}
             />
             <div className="flex justify-center">
               <Button onClick={reset} variant="outline" size="lg" className="rounded-xl px-8">
-                <RotateCcw className="mr-2 h-4 w-4" /> Start Over
+                <RotateCcw className="mr-2 h-4 w-4" /> {tx('Start Over')}
               </Button>
             </div>
           </motion.div>
@@ -135,8 +137,8 @@ const ImageToPDF = () => {
               className={`cursor-pointer rounded-2xl border-2 border-dashed p-12 text-center transition-all ${dragOver ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'}`}
             >
               <FileUp className="mx-auto h-10 w-10 text-muted-foreground" />
-              <p className="mt-4 text-lg font-medium text-foreground">Drop JPG, PNG, or WEBP images here</p>
-              <p className="mt-1 text-sm text-muted-foreground">or click to browse</p>
+              <p className="mt-4 text-lg font-medium text-foreground">{tx('Drop JPG, PNG, or WEBP images here')}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{tx('or click to browse')}</p>
             </div>
             <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(e) => { if (e.target.files) addFiles(Array.from(e.target.files)); e.target.value = ''; }} />
           </motion.div>
@@ -168,10 +170,10 @@ const ImageToPDF = () => {
             </div>
             <div className="flex justify-center gap-3">
               <Button onClick={() => inputRef.current?.click()} variant="outline" className="rounded-xl">
-                Add More Images
+                {tx('Add More Images')}
               </Button>
               <Button onClick={convert} disabled={processing} className="rounded-xl px-8">
-                {processing ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Converting…</> : `Convert ${images.length} Image(s) to PDF`}
+                {processing ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> {tx('Converting…')}</> : `Convert ${images.length} Image(s) to PDF`}
               </Button>
             </div>
             <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(e) => { if (e.target.files) addFiles(Array.from(e.target.files)); e.target.value = ''; }} />

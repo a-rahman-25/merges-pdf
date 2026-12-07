@@ -13,6 +13,7 @@ import PreDownloadSummary from '@/components/PreDownloadSummary';
 import ReviewDialog from '@/components/ReviewDialog';
 import { useReviewBeforeDownload } from '@/hooks/useReviewBeforeDownload';
 import { logToolUsage } from '@/lib/analytics';
+import { useTx } from '@/hooks/useTx';
 
 const FONTS = [
   { name: 'Dancing Script', style: "'Dancing Script', cursive" },
@@ -38,6 +39,7 @@ interface Placement {
 }
 
 const PDFSignature = () => {
+  const tx = useTx();
   const [file, setFile] = useState<{ file: File; name: string; size: number; pageCount: number } | null>(null);
   const [signatureDataUrl, setSignatureDataUrl] = useState<string | null>(null);
   const [signatureText, setSignatureText] = useState('');
@@ -60,7 +62,7 @@ const PDFSignature = () => {
   const doDownload = useCallback((filename?: string) => {
     if (result && file) {
       downloadBlob(result, filename || file.name.replace(/\.pdf$/i, '_signed.pdf'));
-      toast.success('Downloaded!');
+      toast.success(tx('Downloaded!'));
     }
   }, [result, file]);
 
@@ -104,7 +106,7 @@ const PDFSignature = () => {
       }
       setPageImages(images);
     } catch {
-      toast.error('Failed to read PDF.');
+      toast.error(tx('Failed to read PDF.'));
     }
   }, []);
 
@@ -112,7 +114,7 @@ const PDFSignature = () => {
 
   const saveSigFromDraw = () => {
     if (!sigCanvasRef.current || sigCanvasRef.current.isEmpty()) {
-      toast.error('Please draw your signature first');
+      toast.error(tx('Please draw your signature first'));
       return;
     }
     setSignatureDataUrl(sigCanvasRef.current.getTrimmedCanvas().toDataURL('image/png'));
@@ -120,7 +122,7 @@ const PDFSignature = () => {
   };
 
   const saveSigFromType = () => {
-    if (!signatureText.trim()) { toast.error('Type your signature'); return; }
+    if (!signatureText.trim()) { toast.error(tx('Type your signature')); return; }
     const canvas = document.createElement('canvas');
     canvas.width = 400;
     canvas.height = 120;
@@ -178,7 +180,7 @@ const PDFSignature = () => {
 
   const applySignatures = async () => {
     if (!file || !signatureDataUrl || placements.length === 0) {
-      toast.error('Place at least one signature on the document');
+      toast.error(tx('Place at least one signature on the document'));
       return;
     }
     setProcessing(true);
@@ -228,7 +230,7 @@ const PDFSignature = () => {
       const pdfBytes = await pdf.save();
       setResult(pdfBytes);
       setStep(4);
-      toast.success('Signatures applied!');
+      toast.success(tx('Signatures applied!'));
       logToolUsage('PDF Signature', '/pdf-signature');
     } catch (err: any) {
       toast.error(err?.message || 'Failed to apply signatures');
@@ -264,7 +266,7 @@ const PDFSignature = () => {
             }`}>
               {i + 1}
             </div>
-            <span className="hidden sm:inline text-xs text-muted-foreground">{label}</span>
+            <span className="hidden sm:inline text-xs text-muted-foreground">{tx(label)}</span>
             {i < 3 && <div className="w-6 h-px bg-border" />}
           </div>
         ))}
@@ -285,8 +287,8 @@ const PDFSignature = () => {
               className="cursor-pointer rounded-2xl border-2 border-dashed border-border p-16 text-center transition-all hover:border-primary/50 hover:bg-accent/30"
             >
               <PenTool className="mx-auto h-12 w-12 text-muted-foreground" />
-              <p className="mt-4 text-lg font-semibold text-foreground">Drop a PDF to sign</p>
-              <p className="mt-1 text-sm text-muted-foreground">or click to browse</p>
+              <p className="mt-4 text-lg font-semibold text-foreground">{tx('Drop a PDF to sign')}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{tx('or click to browse')}</p>
             </div>
             <input ref={inputRef} type="file" accept=".pdf" className="hidden" onChange={(e) => { if (e.target.files) addFile(Array.from(e.target.files)); e.target.value = ''; }} />
           </motion.div>
@@ -302,14 +304,14 @@ const PDFSignature = () => {
 
             <Tabs defaultValue="draw" className="w-full">
               <TabsList className="w-full grid grid-cols-3">
-                <TabsTrigger value="draw" className="gap-1.5"><Pen className="h-4 w-4" /> Draw</TabsTrigger>
-                <TabsTrigger value="type" className="gap-1.5"><Type className="h-4 w-4" /> Type</TabsTrigger>
-                <TabsTrigger value="upload" className="gap-1.5"><Upload className="h-4 w-4" /> Upload</TabsTrigger>
+                <TabsTrigger value="draw" className="gap-1.5"><Pen className="h-4 w-4" /> {tx('Draw')}</TabsTrigger>
+                <TabsTrigger value="type" className="gap-1.5"><Type className="h-4 w-4" /> {tx('Type')}</TabsTrigger>
+                <TabsTrigger value="upload" className="gap-1.5"><Upload className="h-4 w-4" /> {tx('Upload')}</TabsTrigger>
               </TabsList>
 
               <TabsContent value="draw" className="space-y-4 pt-4">
                 <div className="flex gap-2 items-center">
-                  <span className="text-sm text-muted-foreground">Color:</span>
+                  <span className="text-sm text-muted-foreground">{tx('Color:')}</span>
                   {COLORS.map((c, i) => (
                     <button
                       key={c.name}
@@ -331,15 +333,15 @@ const PDFSignature = () => {
                   />
                 </div>
                 <div className="flex gap-2">
-                  <Button variant="outline" onClick={clearSigCanvas} className="rounded-xl">Clear</Button>
-                  <Button onClick={saveSigFromDraw} className="flex-1 rounded-xl gradient-bg border-0">Use This Signature</Button>
+                  <Button variant="outline" onClick={clearSigCanvas} className="rounded-xl">{tx('Clear')}</Button>
+                  <Button onClick={saveSigFromDraw} className="flex-1 rounded-xl gradient-bg border-0">{tx('Use This Signature')}</Button>
                 </div>
               </TabsContent>
 
               <TabsContent value="type" className="space-y-4 pt-4">
-                <Input value={signatureText} onChange={(e) => setSignatureText(e.target.value)} placeholder="Type your name" className="rounded-xl text-lg" />
+                <Input value={signatureText} onChange={(e) => setSignatureText(e.target.value)} placeholder={tx('Type your name')} className="rounded-xl text-lg" />
                 <div className="flex gap-2 items-center">
-                  <span className="text-sm text-muted-foreground">Color:</span>
+                  <span className="text-sm text-muted-foreground">{tx('Color:')}</span>
                   {COLORS.map((c, i) => (
                     <button key={c.name} onClick={() => setSelectedColor(i)}
                       className={`h-7 w-7 rounded-full border-2 transition-all ${selectedColor === i ? 'border-primary scale-110' : 'border-border'}`}
@@ -361,7 +363,7 @@ const PDFSignature = () => {
                   ))}
                 </div>
                 <Button onClick={saveSigFromType} disabled={!signatureText.trim()} className="w-full rounded-xl gradient-bg border-0">
-                  Use This Signature
+                  {tx('Use This Signature')}
                 </Button>
               </TabsContent>
 
@@ -371,14 +373,14 @@ const PDFSignature = () => {
                   className="cursor-pointer rounded-2xl border-2 border-dashed border-border p-10 text-center hover:border-primary/50 transition-all"
                 >
                   <Upload className="mx-auto h-8 w-8 text-muted-foreground" />
-                  <p className="mt-2 text-sm text-foreground font-medium">Upload signature image</p>
-                  <p className="text-xs text-muted-foreground">PNG with transparent background works best</p>
+                  <p className="mt-2 text-sm text-foreground font-medium">{tx('Upload signature image')}</p>
+                  <p className="text-xs text-muted-foreground">{tx('PNG with transparent background works best')}</p>
                 </div>
                 <input ref={uploadInputRef} type="file" accept="image/*" className="hidden" onChange={handleUploadSig} />
               </TabsContent>
             </Tabs>
 
-            <Button variant="outline" onClick={reset} className="rounded-xl">Cancel</Button>
+            <Button variant="outline" onClick={reset} className="rounded-xl">{tx('Cancel')}</Button>
           </motion.div>
         )}
 
@@ -387,24 +389,24 @@ const PDFSignature = () => {
           <motion.div key="place" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-4">
             <div className="flex flex-wrap gap-2">
               <Button size="sm" onClick={() => addPlacement('signature')} className="rounded-xl gap-1.5">
-                <PenTool className="h-4 w-4" /> Add Signature
+                <PenTool className="h-4 w-4" /> {tx('Add Signature')}
               </Button>
               <Button size="sm" variant="outline" onClick={() => addPlacement('date')} className="rounded-xl gap-1.5">
-                <Calendar className="h-4 w-4" /> Add Date
+                <Calendar className="h-4 w-4" /> {tx('Add Date')}
               </Button>
               <Button size="sm" variant="outline" onClick={() => addPlacement('name')} className="rounded-xl gap-1.5">
-                <User className="h-4 w-4" /> Add Name
+                <User className="h-4 w-4" /> {tx('Add Name')}
               </Button>
             </div>
 
             {/* Page navigation */}
             <div className="flex items-center justify-between">
               <Button size="sm" variant="outline" onClick={() => setCurrentPage(p => Math.max(0, p - 1))} disabled={currentPage === 0} className="rounded-xl">
-                <ChevronLeft className="h-4 w-4" /> Previous
+                <ChevronLeft className="h-4 w-4" /> {tx('Previous')}
               </Button>
               <span className="text-sm text-muted-foreground">Page {currentPage + 1} of {file?.pageCount || 0}</span>
               <Button size="sm" variant="outline" onClick={() => setCurrentPage(p => Math.min((file?.pageCount || 1) - 1, p + 1))} disabled={currentPage >= (file?.pageCount || 1) - 1} className="rounded-xl">
-                Next <ChevronRight className="h-4 w-4" />
+                {tx('Next')} <ChevronRight className="h-4 w-4" />
               </Button>
             </div>
 
@@ -443,14 +445,14 @@ const PDFSignature = () => {
             </div>
 
             <div className="flex gap-3">
-              <Button variant="outline" onClick={() => setStep(2)} className="rounded-xl">Back</Button>
+              <Button variant="outline" onClick={() => setStep(2)} className="rounded-xl">{tx('Back')}</Button>
               <Button onClick={applySignatures} disabled={processing || placements.length === 0} className="flex-1 rounded-xl gradient-bg border-0">
-                {processing ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Applying…</> : 'Apply & Download'}
+                {processing ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> {tx('Applying…')}</> : tx('Apply & Download')}
               </Button>
             </div>
 
             <p className="text-xs text-center text-muted-foreground">
-              Click & drag to position signatures. Each placement is page-specific.
+              {tx('Click & drag to position signatures. Each placement is page-specific.')}
             </p>
           </motion.div>
         )}
@@ -459,17 +461,17 @@ const PDFSignature = () => {
         {step === 4 && result && file && (
           <motion.div key="result" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
             <PreDownloadSummary
-              title="PDF Signed Successfully"
+              title={tx('PDF Signed Successfully')}
               items={[
-                { label: 'File', value: file.name },
-                { label: 'Signatures placed', value: `${placements.length}` },
-                { label: 'Pages affected', value: `${new Set(placements.map(p => p.page)).size}` },
-                { label: 'Output size', value: formatFileSize(result.byteLength) },
+                { label: tx('File'), value: file.name },
+                { label: tx('Signatures placed'), value: `${placements.length}` },
+                { label: tx('Pages affected'), value: `${new Set(placements.map(p => p.page)).size}` },
+                { label: tx('Output size'), value: formatFileSize(result.byteLength) },
               ]}
               onDownload={triggerDownload}
             />
             <div className="mt-4 flex justify-center">
-              <Button onClick={reset} variant="outline" className="rounded-xl"><RotateCcw className="mr-2 h-4 w-4" /> Start Over</Button>
+              <Button onClick={reset} variant="outline" className="rounded-xl"><RotateCcw className="mr-2 h-4 w-4" /> {tx('Start Over')}</Button>
             </div>
 
             {/* Trust notice */}

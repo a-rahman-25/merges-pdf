@@ -10,6 +10,7 @@ import ReviewDialog from '@/components/ReviewDialog';
 import { useReviewBeforeDownload } from '@/hooks/useReviewBeforeDownload';
 import { downloadBlob, formatFileSize } from '@/lib/pdf-utils';
 import { logToolUsage } from '@/lib/analytics';
+import { useTx } from '@/hooks/useTx';
 
 const LANGUAGES = [
   { code: 'eng', name: 'English' },
@@ -29,6 +30,7 @@ const OUTPUT_FORMATS = [
 ];
 
 const OCRTool = () => {
+  const tx = useTx();
   const [file, setFile] = useState<File | null>(null);
   const [language, setLanguage] = useState('eng');
   const [outputFormat, setOutputFormat] = useState('text');
@@ -50,10 +52,10 @@ const OCRTool = () => {
       a.download = filename || 'ocr-result.txt';
       a.click();
       URL.revokeObjectURL(url);
-      toast.success('Downloaded!');
+      toast.success(tx('Downloaded!'));
     } else if (resultBlob) {
       downloadBlob(resultBlob, filename || 'ocr-searchable.pdf');
-      toast.success('Downloaded!');
+      toast.success(tx('Downloaded!'));
     }
   }, [extractedText, resultBlob, outputFormat]);
 
@@ -79,14 +81,14 @@ const OCRTool = () => {
       let images: string[] = [];
 
       if (file.type === 'application/pdf') {
-        setProgressMsg('Rendering PDF pages...');
+        setProgressMsg(tx('Rendering PDF pages...'));
         const arrayBuf = await file.arrayBuffer();
         const pdfjsLib = await import('pdfjs-dist');
         pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.mjs', import.meta.url).href;
         const pdf = await pdfjsLib.getDocument({ data: arrayBuf }).promise;
 
         if (pdf.numPages > 20) {
-          toast.info('This PDF has many pages — OCR may take a few minutes.');
+          toast.info(tx('This PDF has many pages — OCR may take a few minutes.'));
         }
 
         for (let i = 1; i <= pdf.numPages; i++) {
@@ -116,7 +118,7 @@ const OCRTool = () => {
       const allTexts: string[] = [];
 
       for (let i = 0; i < images.length; i++) {
-        setProgressMsg(`Processing page ${i + 1} of ${images.length}...`);
+        setProgressMsg(tx('Processing page {i} of {n}...', { i: i + 1, n: images.length }));
         setProgress(((i) / images.length) * 100);
 
         const { data } = await worker.recognize(images[i]);
@@ -161,8 +163,8 @@ const OCRTool = () => {
       }
 
       setProgress(100);
-      setProgressMsg('Complete!');
-      toast.success('OCR complete!');
+      setProgressMsg(tx('Complete!'));
+      toast.success(tx('OCR complete!'));
       logToolUsage('OCR Tool', '/ocr-pdf');
     } catch (err: any) {
       toast.error(err?.message || 'OCR failed');
@@ -174,7 +176,7 @@ const OCRTool = () => {
 
   const copyToClipboard = () => {
     navigator.clipboard.writeText(extractedText);
-    toast.success('Copied to clipboard!');
+    toast.success(tx('Copied to clipboard!'));
   };
 
   const reset = () => {
@@ -202,8 +204,8 @@ const OCRTool = () => {
               className="cursor-pointer rounded-2xl border-2 border-dashed border-border p-16 text-center transition-all hover:border-primary/50 hover:bg-accent/30"
             >
               <ScanLine className="mx-auto h-12 w-12 text-muted-foreground" />
-              <p className="mt-4 text-lg font-semibold text-foreground">Drop a PDF or image for OCR</p>
-              <p className="mt-1 text-sm text-muted-foreground">PDF, JPG, PNG, WEBP supported</p>
+              <p className="mt-4 text-lg font-semibold text-foreground">{tx('Drop a PDF or image for OCR')}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{tx('PDF, JPG, PNG, WEBP supported')}</p>
             </div>
             <input ref={inputRef} type="file" accept=".pdf,image/*" className="hidden" onChange={(e) => { if (e.target.files) handleFile(Array.from(e.target.files)); e.target.value = ''; }} />
           </motion.div>
@@ -216,23 +218,23 @@ const OCRTool = () => {
 
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
-                <label className="text-sm font-medium text-foreground mb-1.5 block">Language</label>
+                <label className="text-sm font-medium text-foreground mb-1.5 block">{tx('Language')}</label>
                 <Select value={language} onValueChange={setLanguage}>
                   <SelectTrigger className="rounded-xl"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {LANGUAGES.map(l => (
-                      <SelectItem key={l.code} value={l.code}>{l.name}</SelectItem>
+                      <SelectItem key={l.code} value={l.code}>{tx(l.name)}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
               <div>
-                <label className="text-sm font-medium text-foreground mb-1.5 block">Output Format</label>
+                <label className="text-sm font-medium text-foreground mb-1.5 block">{tx('Output Format')}</label>
                 <Select value={outputFormat} onValueChange={setOutputFormat}>
                   <SelectTrigger className="rounded-xl"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {OUTPUT_FORMATS.map(f => (
-                      <SelectItem key={f.value} value={f.value}>{f.label}</SelectItem>
+                      <SelectItem key={f.value} value={f.value}>{tx(f.label)}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -249,15 +251,15 @@ const OCRTool = () => {
             {/* Live preview during processing */}
             {processing && currentPageText.length > 0 && (
               <div className="rounded-xl border border-border bg-card p-4 max-h-48 overflow-y-auto">
-                <p className="text-xs font-medium text-muted-foreground mb-2">Live Preview:</p>
+                <p className="text-xs font-medium text-muted-foreground mb-2">{tx('Live Preview:')}</p>
                 <p className="text-sm text-foreground whitespace-pre-wrap">{currentPageText[currentPageText.length - 1]?.substring(0, 500)}...</p>
               </div>
             )}
 
             <div className="flex gap-3">
-              <Button variant="outline" onClick={reset} className="rounded-xl">Cancel</Button>
+              <Button variant="outline" onClick={reset} className="rounded-xl">{tx('Cancel')}</Button>
               <Button onClick={startOCR} disabled={processing} className="flex-1 rounded-xl gradient-bg border-0">
-                {processing ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Processing…</> : <><ScanLine className="mr-2 h-4 w-4" /> Start OCR</>}
+                {processing ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> {tx('Processing…')}</> : <><ScanLine className="mr-2 h-4 w-4" /> {tx('Start OCR')}</>}
               </Button>
             </div>
           </motion.div>
@@ -267,24 +269,24 @@ const OCRTool = () => {
             <div className="grid grid-cols-3 gap-3">
               <div className="rounded-xl border border-border bg-card p-3 text-center">
                 <p className="text-xl font-bold text-foreground">{wordCount.toLocaleString()}</p>
-                <p className="text-xs text-muted-foreground">Words</p>
+                <p className="text-xs text-muted-foreground">{tx('Words')}</p>
               </div>
               <div className="rounded-xl border border-border bg-card p-3 text-center">
                 <p className="text-xl font-bold text-foreground">{charCount.toLocaleString()}</p>
-                <p className="text-xs text-muted-foreground">Characters</p>
+                <p className="text-xs text-muted-foreground">{tx('Characters')}</p>
               </div>
               <div className="rounded-xl border border-border bg-card p-3 text-center">
                 <p className="text-xl font-bold text-foreground">{pageImages.length}</p>
-                <p className="text-xs text-muted-foreground">Pages</p>
+                <p className="text-xs text-muted-foreground">{tx('Pages')}</p>
               </div>
             </div>
 
             {/* Extracted text */}
             <div className="rounded-xl border border-border bg-card">
               <div className="flex items-center justify-between p-3 border-b border-border">
-                <p className="text-sm font-medium text-foreground">Extracted Text</p>
+                <p className="text-sm font-medium text-foreground">{tx('Extracted Text')}</p>
                 <Button size="sm" variant="ghost" onClick={copyToClipboard} className="gap-1.5">
-                  <Copy className="h-3.5 w-3.5" /> Copy
+                  <Copy className="h-3.5 w-3.5" /> {tx('Copy')}
                 </Button>
               </div>
               <div className="p-4 max-h-80 overflow-y-auto">
@@ -294,10 +296,10 @@ const OCRTool = () => {
 
             <div className="flex gap-3">
               <Button variant="outline" onClick={reset} className="rounded-xl gap-1.5">
-                <RotateCcw className="h-4 w-4" /> Start Over
+                <RotateCcw className="h-4 w-4" /> {tx('Start Over')}
               </Button>
               <Button onClick={() => triggerDownload()} className="flex-1 rounded-xl gradient-bg border-0 gap-1.5">
-                <Download className="h-4 w-4" /> Download {outputFormat === 'pdf' ? 'Searchable PDF' : 'Text File'}
+                <Download className="h-4 w-4" /> Download {outputFormat === 'pdf' ? tx('Searchable PDF') : tx('Text File')}
               </Button>
             </div>
           </motion.div>

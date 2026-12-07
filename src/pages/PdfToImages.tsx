@@ -6,6 +6,7 @@ import ToolFAQ from '@/components/ToolFAQ';
 import { useI18n } from '@/hooks/useI18n';
 import { tt } from '@/lib/tool-translations';
 import { getTranslatedFaqs } from '@/lib/faq-translations';
+import ToolGuide from '@/components/ToolGuide';
 
 const PdfToImagesPage = () => {
   const { lang } = useI18n();
@@ -21,6 +22,7 @@ const PdfToImagesPage = () => {
           <p className="mx-auto mt-4 max-w-md text-lg text-muted-foreground">{tt('page.pdfToImages.sub', lang)}</p>
         </div>
         <PDFToImages />
+        <ToolGuide path="/pdf-to-images" />
         <ToolFAQ toolId="pdfToImages" />
       </motion.div>
     </ToolPageLayout>

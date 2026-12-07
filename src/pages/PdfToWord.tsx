@@ -5,6 +5,8 @@ import SEOHead from '@/components/SEOHead';
 import ToolFAQ from '@/components/ToolFAQ';
 import { useI18n } from '@/hooks/useI18n';
 import { tt } from '@/lib/tool-translations';
+import ToolGuide from '@/components/ToolGuide';
+import { getTranslatedFaqs } from '@/lib/faq-translations';
 
 
 const PdfToWord = () => {
@@ -15,6 +17,7 @@ const PdfToWord = () => {
         title="PDF to Word Converter Online — Free | MergesPDF"
         description="Convert PDF documents to Microsoft Word (.docx) format. Free and private — processed in your browser."
         path="/pdf-to-word"
+        faqs={getTranslatedFaqs('pdfToWord', lang)}
         
       />
       <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.15 }}>
@@ -27,6 +30,7 @@ const PdfToWord = () => {
           </p>
         </div>
         <PDFToWord />
+        <ToolGuide path="/pdf-to-word" />
         <ToolFAQ toolId="pdfToWord" />
       </motion.div>
     </ToolPageLayout>

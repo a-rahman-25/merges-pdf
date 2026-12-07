@@ -5,6 +5,8 @@ import SEOHead from '@/components/SEOHead';
 import ToolFAQ from '@/components/ToolFAQ';
 import { useI18n } from '@/hooks/useI18n';
 import { tt } from '@/lib/tool-translations';
+import ToolGuide from '@/components/ToolGuide';
+import { getTranslatedFaqs } from '@/lib/faq-translations';
 
 
 const Compress = () => {
@@ -15,6 +17,7 @@ const Compress = () => {
         title="Compress PDF Online — Reduce File Size Free | MergesPDF"
         description="Compress PDF files online for free. Choose light, recommended or maximum compression — no upload, everything runs in your browser."
         path="/compress"
+        faqs={getTranslatedFaqs('compress', lang)}
         
       />
       <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.15 }}>
@@ -27,6 +30,7 @@ const Compress = () => {
           </p>
         </div>
         <PDFCompressor />
+        <ToolGuide path="/compress" />
         <ToolFAQ toolId="compress" />
       </motion.div>
     </ToolPageLayout>

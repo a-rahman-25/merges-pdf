@@ -5,6 +5,8 @@ import SEOHead from '@/components/SEOHead';
 import ToolFAQ from '@/components/ToolFAQ';
 import { useI18n } from '@/hooks/useI18n';
 import { tt } from '@/lib/tool-translations';
+import ToolGuide from '@/components/ToolGuide';
+import { getTranslatedFaqs } from '@/lib/faq-translations';
 
 
 const Split = () => {
@@ -15,6 +17,7 @@ const Split = () => {
         title="Split PDF Pages Online — Free, Private | MergesPDF"
         description="Split PDF into individual pages or extract a custom range. 100% free and private — processed locally in your browser."
         path="/split"
+        faqs={getTranslatedFaqs('split', lang)}
         
       />
       <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.15 }}>
@@ -27,6 +30,7 @@ const Split = () => {
           </p>
         </div>
         <PDFSplitter />
+        <ToolGuide path="/split" />
         <ToolFAQ toolId="split" />
       </motion.div>
     </ToolPageLayout>

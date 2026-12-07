@@ -6,6 +6,7 @@ import ToolFAQ from '@/components/ToolFAQ';
 import { useI18n } from '@/hooks/useI18n';
 import { tt } from '@/lib/tool-translations';
 import { getTranslatedFaqs } from '@/lib/faq-translations';
+import ToolGuide from '@/components/ToolGuide';
 
 const Merge = () => {
   const { lang } = useI18n();
@@ -28,6 +29,7 @@ const Merge = () => {
           </p>
         </div>
         <PDFMerger />
+        <ToolGuide path="/merge" />
         <ToolFAQ toolId="merge" />
       </motion.div>
     </ToolPageLayout>

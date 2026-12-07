@@ -654,5 +654,63 @@
       "q": "Are my files uploaded?",
       "a": "No. All conversion happens 100% in your browser."
     }
+  ],
+  "imageToPdf": [
+    {
+      "q": "Which image formats can I convert to PDF?",
+      "a": "JPG/JPEG, PNG and WEBP images are supported. iPhone HEIC photos can be converted with the HEIC converter first."
+    },
+    {
+      "q": "Can I combine several images into one PDF?",
+      "a": "Yes. Add as many images as you like, drag them into order, and each image becomes one page of a single PDF."
+    },
+    {
+      "q": "Are my photos uploaded to a server?",
+      "a": "No. The PDF is created in your browser, so your photos never leave your device."
+    },
+    {
+      "q": "How do I make the PDF smaller?",
+      "a": "Large phone photos make large PDFs. After converting, use Compress PDF with the Recommended level to shrink it."
+    }
+  ],
+  "ocrPdf": [
+    {
+      "q": "What is OCR?",
+      "a": "OCR (optical character recognition) reads the text in an image or scanned page and turns it into real text you can copy, search and edit."
+    },
+    {
+      "q": "Does OCR work with Arabic?",
+      "a": "Yes. Choose Arabic as the language before you start. Clear scans with normal digits (123) give the best results; Arabic-Indic digits (١٢٣) are recognised less reliably."
+    },
+    {
+      "q": "Is my document uploaded?",
+      "a": "No. OCR runs entirely in your browser. Only the language data is downloaded the first time you use a language."
+    },
+    {
+      "q": "Why is some of the text wrong?",
+      "a": "OCR accuracy depends on scan quality. Blurry, tilted, very small or handwritten text is harder to read. Rescanning at a higher resolution usually helps."
+    },
+    {
+      "q": "How many pages can I process?",
+      "a": "Up to 20 pages at a time. For longer documents, split the PDF into parts first."
+    }
+  ],
+  "pdfSignature": [
+    {
+      "q": "How do I sign a PDF online for free?",
+      "a": "Upload the PDF, create your signature by drawing, typing or uploading an image, click Add Signature and drag it into place, then download the signed file."
+    },
+    {
+      "q": "Is the signature legally valid?",
+      "a": "This creates a simple electronic signature, which is accepted for many everyday documents. Some official or regulated processes require a certified digital signature, so check with the organisation if you are unsure."
+    },
+    {
+      "q": "Can I add the date and my name too?",
+      "a": "Yes. Use Add Date and Add Name to place them anywhere on the page, the same way as the signature."
+    },
+    {
+      "q": "Is my document kept private?",
+      "a": "Yes. The PDF is signed in your browser and is never uploaded or stored."
+    }
   ]
 }

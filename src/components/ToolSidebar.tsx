@@ -25,7 +25,7 @@ const categoryGroups = [
 const ToolSidebar = () => {
   const { state } = useSidebar();
   const collapsed = state === 'collapsed';
-  const { t } = useI18n();
+  const { t, dir } = useI18n();
   const location = useLocation();
   const [favorites, setFavorites] = useState<string[]>(getFavorites());
 
@@ -55,7 +55,7 @@ const ToolSidebar = () => {
   const favTools = allTools.filter(tool => favorites.includes(tool.path));
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-border/60">
+    <Sidebar collapsible="icon" side={dir === 'rtl' ? 'right' : 'left'} className={dir === 'rtl' ? 'border-l border-border/60' : 'border-r border-border/60'}>
       <SidebarContent className="pt-2">
         {/* Favorites section */}
         {favTools.length > 0 && !collapsed && (

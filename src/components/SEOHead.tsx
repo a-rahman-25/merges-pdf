@@ -19,6 +19,8 @@ interface SEOHeadProps {
   path: string;
   faqs?: FAQItem[];
   jsonLd?: Record<string, unknown>;
+  /** Page exists in one language only (e.g. Arabic-only blog posts): use title/description as given, no hreflang twins. */
+  singleLang?: 'ar';
 }
 
 const BASE_URL = 'https://mergespdf.com';
@@ -43,7 +45,7 @@ const OG_IMAGE_MAP: Record<string, string> = {
   '/batch': '/og/og-default.png',
 };
 
-const SEOHead = ({ title, description, path, faqs, jsonLd }: SEOHeadProps) => {
+const SEOHead = ({ title, description, path, faqs, jsonLd, singleLang }: SEOHeadProps) => {
   useEffect(() => {
     // Arabic pages live under /ar/... but render the same components with English
     // props. Point canonical/og:url at the Arabic URL and use the Arabic metadata,
@@ -55,7 +57,7 @@ const SEOHead = ({ title, description, path, faqs, jsonLd }: SEOHeadProps) => {
     const pageTool = allTools.find(t => t.path === path);
     let pageTitle = title;
     let pageDescription = description;
-    if (isAr) {
+    if (isAr && !singleLang) {
       const arTool = (arabicTools as Record<string, { title: string; description: string }>)[path];
       const arStatic = (arabicStaticMeta as Record<string, string[]>)[path];
       if (arTool) {
@@ -121,9 +123,14 @@ const SEOHead = ({ title, description, path, faqs, jsonLd }: SEOHeadProps) => {
       }
       el.href = href;
     };
+    if (singleLang) {
+      document.querySelectorAll('link[rel="alternate"][hreflang]').forEach(el => el.remove());
+    } else {
     setAlternate('en', `${BASE_URL}${path}`);
     setAlternate('x-default', `${BASE_URL}${path}`);
-    if (arCapable) setAlternate('ar', `${BASE_URL}/ar${path === '/' ? '' : path}`);
+    }
+    if (singleLang) { /* no twins */ }
+    else if (arCapable) setAlternate('ar', `${BASE_URL}/ar${path === '/' ? '' : path}`);
     else document.querySelector('link[rel="alternate"][hreflang="ar"]')?.remove();
 
     // WebApplication JSON-LD
@@ -178,9 +185,9 @@ const SEOHead = ({ title, description, path, faqs, jsonLd }: SEOHeadProps) => {
       document.getElementById(faqLdId)?.remove();
       document.querySelectorAll('link[data-seo-alternate]').forEach(el => el.remove());
     };
-  }, [title, description, path, faqs, jsonLd]);
+  }, [title, description, path, faqs, jsonLd, singleLang]);
 
   return null;
 };
 
-export default SEOHead;
+export default SEOHead;

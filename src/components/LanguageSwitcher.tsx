@@ -39,10 +39,12 @@ const LanguageSwitcher = () => {
     setLang(code as any);
     // Keep the URL in sync for the two indexable locales (en + ar)
     const isArUrl = location.pathname === '/ar' || location.pathname.startsWith('/ar/');
+    // Blog posts are written per language (no 1:1 twins), so switch to the other blog index.
+    const isBlogPost = /^(\/ar)?\/blog\/[^/]+/.test(location.pathname);
     if (code === 'ar' && !isArUrl) {
-      navigate(`/ar${location.pathname === '/' ? '' : location.pathname}`);
+      navigate(isBlogPost ? '/ar/blog' : `/ar${location.pathname === '/' ? '' : location.pathname}`);
     } else if (code !== 'ar' && isArUrl) {
-      navigate(location.pathname.replace(/^\/ar/, '') || '/');
+      navigate(isBlogPost ? '/blog' : location.pathname.replace(/^\/ar/, '') || '/');
     }
     setOpen(false);
     setSearch('');

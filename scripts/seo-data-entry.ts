@@ -17,3 +17,4 @@ export { aiTools } from '../src/lib/ai-tools-config';
 export { landingPages } from '../src/pages/SEOLanding';
 export { blogArticles } from '../src/pages/Blog';
 export { toolGuides, toolLinkNames } from '../src/lib/tool-guides';
+export { arBlogArticles } from '../src/lib/blog-ar';

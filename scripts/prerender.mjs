@@ -123,7 +123,7 @@ async function main() {
     jsx: 'automatic',
     logLevel: 'warning',
   });
-  const { translations, tt, getTranslatedFaqs, allTools, aiTools, landingPages, blogArticles, toolGuides, toolLinkNames } =
+  const { translations, tt, getTranslatedFaqs, allTools, aiTools, landingPages, blogArticles, arBlogArticles, toolGuides, toolLinkNames } =
     await import(outfile);
 
   const t8 = (lang, key) => translations[lang]?.[key] || translations.en[key] || '';
@@ -255,6 +255,31 @@ async function main() {
     });
   }
 
+  // Arabic-only blog articles at /ar/blog/<slug> (no English twin)
+  for (const post of arBlogArticles) {
+    pages.push({
+      urlPath: `/ar/blog/${post.slug}`,
+      lang: 'ar',
+      dir: 'rtl',
+      title: post.seoTitle,
+      description: post.description,
+      h1: post.title,
+      sub: post.description,
+      article: post.content,
+      faqs: post.faqs,
+      date: post.isoDate,
+      cta: { href: `/ar${post.toolPath}`, label: `جرّب ${post.toolName} مجاناً` },
+      singleLang: true,
+      arAlternate: false,
+    });
+  }
+
+  // Blog index shells list their posts so crawlers see the links without JS
+  for (const pg of pages) {
+    if (pg.urlPath === '/blog') pg.postList = blogArticles.map((a) => [`/blog/${a.slug}`, a.title, a.description]);
+    if (pg.urlPath === '/ar/blog') pg.postList = arBlogArticles.map((a) => [`/ar/blog/${a.slug}`, a.title, a.description]);
+  }
+
   if (pages.length > MAX_PRERENDER_PAGES) {
     console.warn(`[prerender] ${pages.length} pages requested, capped at ${MAX_PRERENDER_PAGES}`);
     pages.length = MAX_PRERENDER_PAGES;
@@ -307,7 +332,7 @@ async function main() {
             (s) =>
               `<section class="mt-8"><h2 class="text-2xl font-semibold">${esc(s.heading)}</h2>${s.body
                 .split('\n\n')
-                .map((p) => `<p class="mt-3 leading-7 text-muted-foreground">${esc(p)}</p>`)
+                .map((p) => `<p class="mt-3 leading-7 text-muted-foreground" style="white-space:pre-line">${esc(p).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')}</p>`)
                 .join('')}</section>`,
           )
           .join('')
@@ -340,9 +365,11 @@ ${pg.arAlternate ? `<a href="${altHref}" class="font-medium text-foreground">${e
 <main class="mx-auto max-w-3xl px-4 py-12">
 <h1 class="text-4xl font-bold tracking-tight">${esc(pg.h1)}</h1>
 <p class="mt-4 text-lg text-muted-foreground">${esc(pg.sub)}</p>
+${pg.cta ? `<p class="mt-6"><a class="inline-block rounded-xl bg-primary px-6 py-3 font-medium text-primary-foreground" href="${pg.cta.href}">${esc(pg.cta.label)}</a></p>` : ''}
 ${articleHtml}
+${pg.postList ? `<section class="mt-10 space-y-4">${pg.postList.map(([href, t, d]) => `<a class="block rounded-xl border border-border p-5" href="${href}"><h2 class="text-xl font-semibold">${esc(t)}</h2><p class="mt-2 text-sm text-muted-foreground">${esc(d)}</p></a>`).join('')}</section>` : ''}
 ${featuresHtml}
-${pg.guide ? guideHtml : pg.article ? '' : `<section class="mt-10"><h2 class="text-2xl font-semibold">${esc(L.heading)}</h2><ol class="mt-4 space-y-3">${howToRows}</ol></section>`}
+${pg.guide ? guideHtml : pg.article || pg.postList ? '' : `<section class="mt-10"><h2 class="text-2xl font-semibold">${esc(L.heading)}</h2><ol class="mt-4 space-y-3">${howToRows}</ol></section>`}
 ${faqHtml}
 <p class="mt-10 rounded-xl bg-secondary p-4 text-sm text-muted-foreground">${esc(pg.isAi ? L.privacyAi : L.privacy)}</p>
 </main>
@@ -373,10 +400,12 @@ ${faqHtml}
       `<meta name="twitter:title" content="${esc(pg.title)}" />`,
       `<meta name="twitter:description" content="${esc(pg.description)}" />`,
       `<meta name="twitter:image" content="${ogFor(enUrl)}" />`,
-      `<link rel="alternate" hreflang="en" href="${BASE_URL}${enUrl}" />`,
     ];
-    if (pg.arAlternate) tags.push(`<link rel="alternate" hreflang="ar" href="${BASE_URL}${arUrl}" />`);
-    tags.push(`<link rel="alternate" hreflang="x-default" href="${BASE_URL}${enUrl}" />`);
+    if (!pg.singleLang) {
+      tags.push(`<link rel="alternate" hreflang="en" href="${BASE_URL}${enUrl}" />`);
+      if (pg.arAlternate) tags.push(`<link rel="alternate" hreflang="ar" href="${BASE_URL}${arUrl}" />`);
+      tags.push(`<link rel="alternate" hreflang="x-default" href="${BASE_URL}${enUrl}" />`);
+    }
 
     const jsonLd = [];
     if (pg.article) {
@@ -385,7 +414,10 @@ ${faqHtml}
         '@type': 'Article',
         headline: pg.h1,
         description: pg.description,
+        inLanguage: pg.lang,
+        ...(pg.date && /^\d{4}-\d{2}-\d{2}$/.test(pg.date) ? { datePublished: pg.date } : {}),
         author: { '@type': 'Organization', name: 'MergesPDF', url: BASE_URL },
+        publisher: { '@type': 'Organization', name: 'MergesPDF', url: BASE_URL },
         mainEntityOfPage: canonical,
       });
     } else {
@@ -470,7 +502,7 @@ ${faqHtml}
   for (const pg of pages) {
     if (pg.urlPath === '/') addUrl('/', 'weekly', '1.0');
     else if (pg.urlPath === '/ar') addUrl('/ar', 'weekly', '0.9');
-    else if (pg.urlPath.startsWith('/blog/')) addUrl(pg.urlPath, 'monthly', '0.7');
+    else if (pg.urlPath.startsWith('/blog/') || pg.urlPath.startsWith('/ar/blog/')) addUrl(pg.urlPath, 'monthly', '0.7');
     else if (pg.urlPath.startsWith('/tools/')) addUrl(pg.urlPath, 'monthly', '0.8');
     else if (['/about', '/contact', '/ar/about', '/ar/contact'].includes(pg.urlPath)) addUrl(pg.urlPath, 'monthly', '0.5');
     else if (['/privacy', '/terms', '/ar/privacy', '/ar/terms'].includes(pg.urlPath)) addUrl(pg.urlPath, 'yearly', '0.4');

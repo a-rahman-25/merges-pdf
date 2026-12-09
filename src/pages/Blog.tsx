@@ -5,9 +5,13 @@ import Header from '@/components/Header';
 import SEOHead from '@/components/SEOHead';
 import Footer from '@/components/Footer';
 import { Button } from '@/components/ui/button';
+import { useI18n } from '@/hooks/useI18n';
+import { arBlogArticles } from '@/lib/blog-ar';
 
 interface BlogArticle {
   slug: string;
+  lang?: 'en' | 'ar';
+  isoDate?: string;
   title: string;
   seoTitle: string;
   description: string;
@@ -161,19 +165,73 @@ const articles: BlogArticle[] = [
   },
 ];
 
-const BlogArticlePage = ({ article }: { article: BlogArticle }) => (
-  <div className="min-h-screen bg-background">
+type UiLang = 'en' | 'ar';
+
+const UI = {
+  en: {
+    back: 'Back to Blog',
+    tryFree: (n: string) => `Try ${n} Free`,
+    faq: 'Frequently Asked Questions',
+    ready: 'Ready to try it?',
+    useFree: (n: string) => `Use ${n} free — no sign-up, no limits.`,
+    open: (n: string) => `Open ${n}`,
+    related: 'Related Articles',
+    blog: 'Blog',
+    blogSub: 'Step-by-step guides and tips for working with PDF files.',
+    read: 'Read article',
+    otherLang: 'مقالات بالعربية',
+  },
+  ar: {
+    back: 'العودة إلى المدونة',
+    tryFree: (n: string) => `جرّب ${n} مجاناً`,
+    faq: 'الأسئلة الشائعة',
+    ready: 'جاهز للتجربة؟',
+    useFree: (n: string) => `استخدم ${n} مجاناً — بدون تسجيل وبدون حدود.`,
+    open: (n: string) => `افتح ${n}`,
+    related: 'مقالات ذات صلة',
+    blog: 'المدونة',
+    blogSub: 'أدلة عملية خطوة بخطوة للتعامل مع ملفات PDF: الضغط والدمج والتحويل والتوقيع.',
+    read: 'اقرأ المقال',
+    otherLang: 'English articles',
+  },
+} as const;
+
+const useBlogLang = (): UiLang => {
+  const { lang } = useI18n();
+  const onArPath = typeof window !== 'undefined' && /^\/ar(\/|$)/.test(window.location.pathname);
+  return lang === 'ar' || onArPath ? 'ar' : 'en';
+};
+
+const listFor = (l: UiLang): BlogArticle[] => (l === 'ar' ? arBlogArticles : articles);
+const prefixFor = (l: UiLang) => (l === 'ar' ? '/ar' : '');
+
+const renderBody = (body: string) =>
+  body.split(/(\*\*.*?\*\*)/g).map((part, j) =>
+    part.startsWith('**') && part.endsWith('**')
+      ? <strong key={j} className="text-foreground">{part.slice(2, -2)}</strong>
+      : <span key={j}>{part}</span>
+  );
+
+const BlogArticlePage = ({ article }: { article: BlogArticle }) => {
+  const l: UiLang = article.lang === 'ar' ? 'ar' : 'en';
+  const u = UI[l];
+  const p = prefixFor(l);
+  const toolHref = `${p}${article.toolPath}`;
+  return (
+  <div className="min-h-screen bg-background" dir={l === 'ar' ? 'rtl' : undefined} lang={l}>
     <SEOHead
       title={article.seoTitle}
       description={article.description}
       path={`/blog/${article.slug}`}
       faqs={article.faqs}
+      singleLang={l === 'ar' ? 'ar' : undefined}
       jsonLd={{
         '@context': 'https://schema.org',
         '@type': 'Article',
         headline: article.title,
         description: article.description,
-        datePublished: '2026-03-10',
+        inLanguage: l,
+        datePublished: article.isoDate || '2026-03-10',
         author: { '@type': 'Organization', name: 'MergesPDF', url: 'https://mergespdf.com' },
         publisher: { '@type': 'Organization', name: 'MergesPDF', url: 'https://mergespdf.com' },
       }}
@@ -181,23 +239,23 @@ const BlogArticlePage = ({ article }: { article: BlogArticle }) => (
     <Header />
 
     <motion.main initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mx-auto max-w-3xl px-6 py-12 md:py-20">
-      <Link to="/blog" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground mb-8">
-        <ArrowLeft className="h-4 w-4" /> Back to Blog
+      <Link to={`${p}/blog`} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground mb-8">
+        <ArrowLeft className="h-4 w-4 rtl:rotate-180" /> {u.back}
       </Link>
 
       <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
         <Calendar className="h-4 w-4" /> {article.date}
       </div>
 
-      <h1 className="font-display text-3xl font-bold tracking-tight text-foreground md:text-4xl lg:text-5xl">
+      <h1 className="font-display text-3xl font-bold tracking-tight text-foreground md:text-4xl lg:text-5xl leading-tight">
         {article.title}
       </h1>
       <p className="mt-4 text-lg text-muted-foreground">{article.description}</p>
 
       <div className="mt-6">
         <Button asChild size="lg" className="rounded-xl px-6">
-          <Link to={article.toolPath}>
-            Try {article.toolName} Free <ChevronRight className="ml-1 h-4 w-4" />
+          <Link to={toolHref}>
+            {u.tryFree(article.toolName)} <ChevronRight className="ms-1 h-4 w-4 rtl:rotate-180" />
           </Link>
         </Button>
       </div>
@@ -207,11 +265,7 @@ const BlogArticlePage = ({ article }: { article: BlogArticle }) => (
           <section key={i}>
             <h2 className="font-display text-xl font-bold text-foreground md:text-2xl">{section.heading}</h2>
             <div className="mt-3 text-muted-foreground leading-relaxed whitespace-pre-line">
-              {section.body.split(/(\*\*.*?\*\*)/g).map((part, j) =>
-                part.startsWith('**') && part.endsWith('**')
-                  ? <strong key={j} className="text-foreground">{part.slice(2, -2)}</strong>
-                  : <span key={j}>{part}</span>
-              )}
+              {renderBody(section.body)}
             </div>
           </section>
         ))}
@@ -220,13 +274,13 @@ const BlogArticlePage = ({ article }: { article: BlogArticle }) => (
       {/* FAQ */}
       {article.faqs.length > 0 && (
         <div className="mt-16">
-          <h2 className="font-display text-2xl font-bold text-foreground">Frequently Asked Questions</h2>
+          <h2 className="font-display text-2xl font-bold text-foreground">{u.faq}</h2>
           <div className="mt-6 space-y-4">
             {article.faqs.map((faq) => (
               <details key={faq.q} className="group rounded-xl border border-border bg-card">
-                <summary className="flex cursor-pointer items-center justify-between p-5 font-display font-semibold text-foreground">
+                <summary className="flex cursor-pointer items-center justify-between gap-3 p-5 font-display font-semibold text-foreground">
                   {faq.q}
-                  <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
+                  <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground transition-transform rtl:rotate-180 group-open:rotate-90" />
                 </summary>
                 <p className="px-5 pb-5 text-sm text-muted-foreground">{faq.a}</p>
               </details>
@@ -237,21 +291,21 @@ const BlogArticlePage = ({ article }: { article: BlogArticle }) => (
 
       {/* CTA */}
       <div className="mt-16 rounded-2xl border border-border bg-card p-8 text-center">
-        <h3 className="font-display text-xl font-bold text-foreground">Ready to try it?</h3>
-        <p className="mt-2 text-muted-foreground">Use {article.toolName} free — no sign-up, no limits.</p>
+        <h3 className="font-display text-xl font-bold text-foreground">{u.ready}</h3>
+        <p className="mt-2 text-muted-foreground">{u.useFree(article.toolName)}</p>
         <Button asChild size="lg" className="mt-6 rounded-xl px-8">
-          <Link to={article.toolPath}>
-            Open {article.toolName} <ChevronRight className="ml-1 h-4 w-4" />
+          <Link to={toolHref}>
+            {u.open(article.toolName)} <ChevronRight className="ms-1 h-4 w-4 rtl:rotate-180" />
           </Link>
         </Button>
       </div>
 
       {/* Related articles */}
       <div className="mt-16">
-        <h3 className="font-display text-lg font-bold text-foreground mb-4">Related Articles</h3>
+        <h3 className="font-display text-lg font-bold text-foreground mb-4">{u.related}</h3>
         <div className="space-y-3">
-          {articles.filter(a => a.slug !== article.slug).slice(0, 3).map(a => (
-            <Link key={a.slug} to={`/blog/${a.slug}`} className="block rounded-xl border border-border bg-card p-4 hover:border-primary/30 transition-colors">
+          {listFor(l).filter(a => a.slug !== article.slug).slice(0, 3).map(a => (
+            <Link key={a.slug} to={`${p}/blog/${a.slug}`} className="block rounded-xl border border-border bg-card p-4 hover:border-primary/30 transition-colors">
               <p className="font-display font-semibold text-foreground">{a.title}</p>
               <p className="mt-1 text-sm text-muted-foreground line-clamp-1">{a.description}</p>
             </Link>
@@ -262,11 +316,17 @@ const BlogArticlePage = ({ article }: { article: BlogArticle }) => (
 
     <Footer />
   </div>
-);
+  );
+};
 
 // Blog index page
-const BlogIndex = () => (
-  <div className="min-h-screen bg-background">
+const BlogIndex = () => {
+  const l = useBlogLang();
+  const u = UI[l];
+  const p = prefixFor(l);
+  const list = listFor(l);
+  return (
+  <div className="min-h-screen bg-background" dir={l === 'ar' ? 'rtl' : undefined}>
     <SEOHead
       title="MergesPDF Blog — PDF Tips, Guides & How-To Articles"
       description="Tips, step-by-step guides, and insights about PDF tools, file privacy, and getting the most out of MergesPDF's free online tools."
@@ -276,38 +336,45 @@ const BlogIndex = () => (
 
     <main className="mx-auto max-w-3xl px-6 py-16 md:py-24">
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="font-display text-4xl font-bold tracking-tight text-foreground md:text-5xl">Blog</h1>
-        <p className="mt-4 text-lg text-muted-foreground">Step-by-step guides and tips for working with PDF files.</p>
+        <h1 className="font-display text-4xl font-bold tracking-tight text-foreground md:text-5xl">{u.blog}</h1>
+        <p className="mt-4 text-lg text-muted-foreground">{u.blogSub}</p>
 
         <div className="mt-12 space-y-6">
-          {articles.map((post, i) => (
+          {list.map((post, i) => (
             <motion.article key={post.slug} initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08 }}>
-              <Link to={`/blog/${post.slug}`} className="group block rounded-xl border border-border bg-card p-6 transition-all hover:border-primary/30 hover:shadow-md">
+              <Link to={`${p}/blog/${post.slug}`} className="group block rounded-xl border border-border bg-card p-6 transition-all hover:border-primary/30 hover:shadow-md">
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   <Calendar className="h-3.5 w-3.5" /> {post.date}
                 </div>
                 <h2 className="mt-2 font-display text-xl font-bold text-foreground group-hover:text-primary transition-colors">{post.title}</h2>
                 <p className="mt-2 text-sm text-muted-foreground">{post.description}</p>
                 <span className="mt-3 inline-flex items-center text-sm font-medium text-primary">
-                  Read article <ChevronRight className="ml-1 h-4 w-4" />
+                  {u.read} <ChevronRight className="ms-1 h-4 w-4 rtl:rotate-180" />
                 </span>
               </Link>
             </motion.article>
           ))}
         </div>
+
+        <p className="mt-10 text-sm">
+          <a href={l === 'ar' ? '/blog' : '/ar/blog'} className="text-primary underline">{u.otherLang}</a>
+        </p>
       </motion.div>
     </main>
 
     <Footer />
   </div>
-);
+  );
+};
 
 // Router component
 const Blog = () => {
   const { slug } = useParams<{ slug?: string }>();
+  const l = useBlogLang();
 
   if (slug) {
-    const article = articles.find(a => a.slug === slug);
+    // Arabic URLs serve the Arabic articles; English articles stay at /blog/<slug>.
+    const article = listFor(l).find(a => a.slug === slug);
     if (article) return <BlogArticlePage article={article} />;
     // Fallback to index if slug not found
   }

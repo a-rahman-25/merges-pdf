@@ -1,4 +1,5 @@
 import SEOHead from '@/components/SEOHead';
+import ToolGuide from '@/components/ToolGuide';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import PDFToExcel from '@/components/PDFToExcel';
 import ToolFAQ from '@/components/ToolFAQ';
@@ -21,6 +22,7 @@ const PdfToExcel = () => {
         <p className="mt-2 text-muted-foreground">{tt('page.pdfToExcel.sub', lang)}</p>
       </div>
       <PDFToExcel />
+      <ToolGuide path="/pdf-to-excel" />
       <ToolFAQ toolId="pdfToExcel" />
     </ToolPageLayout>
   );

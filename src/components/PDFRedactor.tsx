@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import DropZone from '@/components/DropZone';
 import { Button } from '@/components/ui/button';
 import { getPageCount, formatFileSize, downloadBlob, SUPPORT_EMAIL } from '@/lib/pdf-utils';
-import { PDFDocument, rgb } from 'pdf-lib';
+import { PDFDocument } from 'pdf-lib';
 import { logToolUsage } from '@/lib/analytics';
 
 interface RedactRect {
@@ -37,7 +37,7 @@ const PDFRedactor = () => {
 
     try {
       const pdfjsLib = await import('pdfjs-dist');
-      pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.mjs`;
+      pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.mjs', import.meta.url).toString();
 
       const buffer = await f.arrayBuffer();
       const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
@@ -86,7 +86,7 @@ const PDFRedactor = () => {
     img.src = pageImages[currentPage];
   }, [currentPage, pageImages, redactions]);
 
-  const getCanvasPos = (e: React.MouseEvent<HTMLCanvasElement>) => {
+  const getCanvasPos = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current!;
     const rect = canvas.getBoundingClientRect();
     const scaleX = canvas.width / rect.width;
@@ -94,12 +94,14 @@ const PDFRedactor = () => {
     return { x: (e.clientX - rect.left) * scaleX, y: (e.clientY - rect.top) * scaleY };
   };
 
-  const onMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
+  // Pointer events so drawing works with a finger on phones, not just a mouse
+  const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
     setDrawing(true);
     setDrawStart(getCanvasPos(e));
   };
 
-  const onMouseUp = (e: React.MouseEvent<HTMLCanvasElement>) => {
+  const onPointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!drawing || !drawStart) return;
     const end = getCanvasPos(e);
     const w = end.x - drawStart.x;
@@ -124,27 +126,51 @@ const PDFRedactor = () => {
     }
     setSaving(true);
     try {
+      // Real redaction: every page that has a black box is re-drawn as a flat image
+      // with the boxes burned in, so the hidden text is gone from the file — not just
+      // covered (a box drawn on top still lets anyone copy the text underneath).
+      const PREVIEW_SCALE = 1.5; // scale the on-screen page images were rendered at
+      const OUTPUT_SCALE = 2.5; // ~180 DPI for the flattened pages
+      const pdfjsLib = await import('pdfjs-dist');
+      pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.mjs', import.meta.url).toString();
       const buffer = await file.file.arrayBuffer();
+      const pdfjsDoc = await pdfjsLib.getDocument({ data: buffer.slice(0) }).promise;
       const pdf = await PDFDocument.load(buffer, { ignoreEncryption: true });
-      const pages = pdf.getPages();
 
-      for (const r of redactions) {
-        if (r.page >= pages.length) continue;
-        const page = pages[r.page];
-        const { width, height } = page.getSize();
-        const canvas = canvasRef.current!;
-        const scaleX = width / (pageImages[r.page] ? canvas.width : width);
-        const scaleY = height / (pageImages[r.page] ? canvas.height : height);
+      const redactedPages = [...new Set(redactions.map(r => r.page))].filter(p => p < pdf.getPageCount()).sort((a, b) => a - b);
+      for (const pageIndex of redactedPages) {
+        const page = await pdfjsDoc.getPage(pageIndex + 1);
+        const pointsViewport = page.getViewport({ scale: 1 });
+        const viewport = page.getViewport({ scale: OUTPUT_SCALE });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.ceil(viewport.width);
+        canvas.height = Math.ceil(viewport.height);
+        const ctx = canvas.getContext('2d')!;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport, canvas } as any).promise;
 
-        // pdf-lib has origin at bottom-left, canvas at top-left
-        page.drawRectangle({
-          x: r.x * scaleX,
-          y: height - (r.y + r.h) * scaleY,
-          width: r.w * scaleX,
-          height: r.h * scaleY,
-          color: rgb(0, 0, 0),
-        });
+        const k = OUTPUT_SCALE / PREVIEW_SCALE;
+        ctx.fillStyle = '#000000';
+        for (const r of redactions.filter(r => r.page === pageIndex)) {
+          ctx.fillRect(Math.floor(r.x * k) - 1, Math.floor(r.y * k) - 1, Math.ceil(r.w * k) + 2, Math.ceil(r.h * k) + 2);
+        }
+
+        const jpgBytes = await new Promise<ArrayBuffer>((resolve, reject) =>
+          canvas.toBlob(b => (b ? b.arrayBuffer().then(resolve, reject) : reject(new Error('toBlob failed'))), 'image/jpeg', 0.9),
+        );
+        const img = await pdf.embedJpg(jpgBytes);
+        pdf.removePage(pageIndex);
+        const newPage = pdf.insertPage(pageIndex, [pointsViewport.width, pointsViewport.height]);
+        newPage.drawImage(img, { x: 0, y: 0, width: pointsViewport.width, height: pointsViewport.height });
       }
+
+      // Metadata can leak names too
+      pdf.setTitle('');
+      pdf.setAuthor('');
+      pdf.setSubject('');
+      pdf.setKeywords([]);
+      pdf.setProducer('MergesPDF');
 
       const data = await pdf.save();
       downloadBlob(data, file.name.replace(/\.pdf$/i, '_redacted.pdf'));
@@ -207,15 +233,18 @@ const PDFRedactor = () => {
             <p className="text-center text-xs text-muted-foreground">
               Draw rectangles on the page to redact areas · {pageRedactions} redaction{pageRedactions !== 1 ? 's' : ''} on this page · {redactions.length} total
             </p>
+            <p className="text-center text-xs text-muted-foreground">
+              Pages you redact are saved as flat images, so the hidden text is permanently removed — it can't be copied or searched.
+            </p>
 
             {/* Canvas */}
             <div ref={containerRef} className="rounded-xl border border-border bg-muted/30 overflow-hidden cursor-crosshair">
               <canvas
                 ref={canvasRef}
-                className="w-full h-auto"
-                onMouseDown={onMouseDown}
-                onMouseUp={onMouseUp}
-                onMouseLeave={() => { setDrawing(false); setDrawStart(null); }}
+                className="w-full h-auto touch-none"
+                onPointerDown={onPointerDown}
+                onPointerUp={onPointerUp}
+                onPointerCancel={() => { setDrawing(false); setDrawStart(null); }}
               />
             </div>
 

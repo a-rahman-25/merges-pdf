@@ -123,7 +123,7 @@ async function main() {
     jsx: 'automatic',
     logLevel: 'warning',
   });
-  const { translations, tt, getTranslatedFaqs, allTools, aiTools, landingPages, blogArticles, arBlogArticles, toolGuides, toolLinkNames } =
+  const { translations, tt, getTranslatedFaqs, allTools, aiTools, landingPages, blogArticles, arBlogArticles, toolGuides, toolLinkNames, isNoindexPath, CANONICAL_OVERRIDES } =
     await import(outfile);
 
   const t8 = (lang, key) => translations[lang]?.[key] || translations.en[key] || '';
@@ -382,13 +382,15 @@ ${faqHtml}
   };
 
   const buildHead = (pg) => {
-    const canonical = `${BASE_URL}${pg.urlPath}`;
+    const override = CANONICAL_OVERRIDES[pg.urlPath.replace(/^\/ar(?=\/|$)/, '')];
+    const canonical = override ? `${BASE_URL}${pg.lang === 'ar' ? '/ar' : ''}${override}` : `${BASE_URL}${pg.urlPath}`;
     const enUrl = pg.lang === 'ar' ? pg.urlPath.replace(/^\/ar/, '') || '/' : pg.urlPath;
     const arUrl = `/ar${enUrl === '/' ? '' : enUrl}`;
     const tags = [
       `<title>${esc(pg.title)}</title>`,
       `<meta name="description" content="${esc(pg.description)}" />`,
       `<link rel="canonical" href="${canonical}" />`,
+      ...(isNoindexPath(pg.urlPath) ? ['<meta name="robots" content="noindex, follow" />'] : []),
       `<meta property="og:title" content="${esc(pg.title)}" />`,
       `<meta property="og:description" content="${esc(pg.description)}" />`,
       `<meta property="og:url" content="${canonical}" />`,
@@ -500,6 +502,8 @@ ${faqHtml}
     urls.push(`  <url><loc>${BASE_URL}${loc}</loc><changefreq>${changefreq}</changefreq><priority>${priority}</priority></url>`);
 
   for (const pg of pages) {
+    // Noindexed pages and pages that canonicalise elsewhere don't belong in the sitemap
+    if (isNoindexPath(pg.urlPath) || CANONICAL_OVERRIDES[pg.urlPath.replace(/^\/ar(?=\/|$)/, '')]) continue;
     if (pg.urlPath === '/') addUrl('/', 'weekly', '1.0');
     else if (pg.urlPath === '/ar') addUrl('/ar', 'weekly', '0.9');
     else if (pg.urlPath.startsWith('/blog/') || pg.urlPath.startsWith('/ar/blog/')) addUrl(pg.urlPath, 'monthly', '0.7');

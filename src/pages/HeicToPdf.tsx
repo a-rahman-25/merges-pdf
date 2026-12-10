@@ -1,4 +1,5 @@
 import SEOHead from '@/components/SEOHead';
+import ToolGuide from '@/components/ToolGuide';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import HeicConverter from '@/components/HeicConverter';
 import ToolFAQ from '@/components/ToolFAQ';
@@ -21,6 +22,7 @@ const HeicToPdf = () => {
         <p className="mt-2 text-muted-foreground">{tt('page.heicToPdf.sub', lang)}</p>
       </div>
       <HeicConverter />
+      <ToolGuide path="/heic-to-pdf" />
       <ToolFAQ toolId="heicToPdf" />
     </ToolPageLayout>
   );

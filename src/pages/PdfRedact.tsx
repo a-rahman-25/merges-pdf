@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import PDFRedactor from '@/components/PDFRedactor';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import SEOHead from '@/components/SEOHead';
+import ToolGuide from '@/components/ToolGuide';
 import ToolFAQ from '@/components/ToolFAQ';
 import { useI18n } from '@/hooks/useI18n';
 import { tt } from '@/lib/tool-translations';
@@ -21,6 +22,7 @@ const PdfRedactPage = () => {
           <p className="mx-auto mt-4 max-w-md text-lg text-muted-foreground">{tt('page.redact.sub', lang)}</p>
         </div>
         <PDFRedactor />
+        <ToolGuide path="/pdf-redact" />
         <ToolFAQ toolId="redact" />
       </motion.div>
     </ToolPageLayout>

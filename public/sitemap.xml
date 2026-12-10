@@ -12,8 +12,6 @@
   <url><loc>https://mergespdf.com/ar/convert</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://mergespdf.com/rotate</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://mergespdf.com/ar/rotate</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mergespdf.com/bg-remover</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ar/bg-remover</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://mergespdf.com/encrypt</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://mergespdf.com/ar/encrypt</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://mergespdf.com/delete-pages</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
@@ -26,14 +24,6 @@
   <url><loc>https://mergespdf.com/ar/pdf-to-word</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://mergespdf.com/word-to-pdf</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://mergespdf.com/ar/word-to-pdf</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mergespdf.com/ai-summarize</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ar/ai-summarize</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mergespdf.com/ai-translate</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ar/ai-translate</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mergespdf.com/ai-qa</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ar/ai-qa</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mergespdf.com/batch</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ar/batch</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://mergespdf.com/grayscale</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://mergespdf.com/ar/grayscale</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://mergespdf.com/page-numbers</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
@@ -52,8 +42,6 @@
   <url><loc>https://mergespdf.com/ar/privacy</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
   <url><loc>https://mergespdf.com/terms</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
   <url><loc>https://mergespdf.com/ar/terms</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
-  <url><loc>https://mergespdf.com/ai-document-tools</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ar/ai-document-tools</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://mergespdf.com/image-to-pdf</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://mergespdf.com/ar/image-to-pdf</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://mergespdf.com/reorder-pages</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
@@ -62,8 +50,6 @@
   <url><loc>https://mergespdf.com/ar/pdf-signature</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://mergespdf.com/crop-pages</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://mergespdf.com/ar/crop-pages</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mergespdf.com/pdf-metadata</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ar/pdf-metadata</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://mergespdf.com/merge-images</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://mergespdf.com/ar/merge-images</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://mergespdf.com/ocr-pdf</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
@@ -91,15 +77,8 @@
   <url><loc>https://mergespdf.com/ar/repair-pdf</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://mergespdf.com/pdf-bookmarks</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://mergespdf.com/ar/pdf-bookmarks</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mergespdf.com/page-size</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ar/page-size</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mergespdf.com/epub-to-pdf</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ar/epub-to-pdf</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mergespdf.com/html-to-pdf</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://mergespdf.com/url-to-pdf</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://mergespdf.com/ar/url-to-pdf</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mergespdf.com/pdf-a</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ar/pdf-a</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://mergespdf.com/scan-to-pdf</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://mergespdf.com/ar/scan-to-pdf</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://mergespdf.com/pdf-overlay</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
@@ -107,81 +86,8 @@
   <url><loc>https://mergespdf.com/ar/compare-pdf</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://mergespdf.com/pdf-to-powerpoint</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://mergespdf.com/ar/pdf-to-powerpoint</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mergespdf.com/markdown-to-pdf</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-table-extract</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ar/ai-table-extract</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mergespdf.com/ai-classify</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ar/ai-classify</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mergespdf.com/pdf-to-html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ar/pdf-to-html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mergespdf.com/pdf-to-markdown</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/pdf-to-json</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/pdf-to-dxf</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://mergespdf.com/merge-pdf-images</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://mergespdf.com/ar/merge-pdf-images</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mergespdf.com/ai-document-map</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-document-timeline</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-keyword-extractor</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-idea-generator-from-document</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-report-generator</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-policy-generator</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-presentation-generator</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/compare-documents-ai</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-fact-check-document</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-generate-questions-from-document</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-knowledge-extractor</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-task-extractor</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-email-from-document</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-document-tagger</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-document-rewriter</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-expand-text</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-multi-level-summary</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-action-items</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-knowledge-graph</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-entity-extractor</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-risk-detector</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-compliance-check</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-duplicate-detector</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-writing-analyzer</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-document-classifier</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-title-generator</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-summary-slides</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-data-insights</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-outline-generator</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-tone-converter</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-document-qa</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-key-takeaways</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-learning-notes</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-flashcard-generator</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-concept-explainer</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-abstract-generator</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-headline-generator</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-highlight-important-parts</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-topic-detector</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-document-similarity</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-contract-analyzer</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ar/ai-contract-analyzer</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mergespdf.com/ai-grammar-check</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ar/ai-grammar-check</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mergespdf.com/ai-pdf-autofill</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ar/ai-pdf-autofill</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mergespdf.com/ai-pdf-generator</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ar/ai-pdf-generator</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mergespdf.com/ai-pdf-chat</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ar/ai-pdf-chat</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mergespdf.com/ai-rewriter</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ar/ai-rewriter</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mergespdf.com/ai-highlighter</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ar/ai-highlighter</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mergespdf.com/ai-citation-extractor</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ar/ai-citation-extractor</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mergespdf.com/ai-invoice-parser</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ar/ai-invoice-parser</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://mergespdf.com/ai-pdf-translator</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-meeting-notes</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-form-creator</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/ai-accessibility-check</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://mergespdf.com/tools/merge-pdf-online-free</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://mergespdf.com/tools/compress-pdf-free</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://mergespdf.com/tools/pdf-to-word-converter-free</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://mergespdf.com/tools/split-pdf-online</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>

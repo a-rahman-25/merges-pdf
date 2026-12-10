@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import PDFUnlocker from '@/components/PDFUnlocker';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import SEOHead from '@/components/SEOHead';
+import ToolGuide from '@/components/ToolGuide';
 import ToolFAQ from '@/components/ToolFAQ';
 import { useI18n } from '@/hooks/useI18n';
 import { tt } from '@/lib/tool-translations';
@@ -26,6 +27,7 @@ const UnlockPdf = () => {
           </p>
         </div>
         <PDFUnlocker />
+        <ToolGuide path="/unlock-pdf" />
         <ToolFAQ toolId="unlock" />
       </motion.div>
     </ToolPageLayout>

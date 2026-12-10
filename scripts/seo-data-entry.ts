@@ -18,3 +18,4 @@ export { landingPages } from '../src/pages/SEOLanding';
 export { blogArticles } from '../src/pages/Blog';
 export { toolGuides, toolLinkNames } from '../src/lib/tool-guides';
 export { arBlogArticles } from '../src/lib/blog-ar';
+export { isNoindexPath, CANONICAL_OVERRIDES } from '../src/lib/seo-index';

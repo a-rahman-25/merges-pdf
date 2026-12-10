@@ -1,4 +1,5 @@
 import SEOHead from '@/components/SEOHead';
+import ToolGuide from '@/components/ToolGuide';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import PDFToPowerPoint from '@/components/PDFToPowerPoint';
 import ToolFAQ from '@/components/ToolFAQ';
@@ -21,6 +22,7 @@ const PdfToPowerPoint = () => {
         <p className="mt-2 text-muted-foreground">{tt('page.pdfToPpt.sub', lang)}</p>
       </div>
       <PDFToPowerPoint />
+      <ToolGuide path="/pdf-to-powerpoint" />
       <ToolFAQ toolId="pdfToPpt" />
     </ToolPageLayout>
   );

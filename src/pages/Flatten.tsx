@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import PDFFlattener from '@/components/PDFFlattener';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import SEOHead from '@/components/SEOHead';
+import ToolGuide from '@/components/ToolGuide';
 import ToolFAQ from '@/components/ToolFAQ';
 import { useI18n } from '@/hooks/useI18n';
 import { tt } from '@/lib/tool-translations';
@@ -27,6 +28,7 @@ const Flatten = () => {
           </p>
         </div>
         <PDFFlattener />
+        <ToolGuide path="/flatten" />
         <ToolFAQ toolId="flatten" />
       </motion.div>
     </ToolPageLayout>

@@ -396,6 +396,302 @@ export const toolGuides: Record<string, ToolGuide> = {
       ],
     },
   },
+  '/pdf-to-excel': {
+    related: ['/pdf-to-word', '/ocr-pdf', '/split', '/compress'],
+    en: {
+      heading: 'How to convert PDF to Excel',
+      intro:
+        'Pull the text and numbers out of a PDF report, statement or price list into a spreadsheet you can sort and calculate with. The extraction runs in your browser, so financial documents never leave your device.',
+      steps: [
+        ['Add your PDF', 'Drop a PDF into the box, or click to choose it from your device.'],
+        ['Extract the data', 'The tool reads each line of text and splits it into cells by position, page by page.'],
+        ['Check the preview', 'Look over the extracted rows to make sure the columns line up the way you expect.'],
+        ['Download', 'Save the result as an Excel file (.xlsx), or as CSV for Google Sheets and other apps.'],
+      ],
+      tipsHeading: 'Good to know',
+      tips: [
+        'Works best with PDFs created from software (invoices, bank statements, reports), where the text can be selected.',
+        'Scanned pages are pictures, not text. Run them through OCR PDF first, then convert.',
+        'Only need a few pages? Use Split PDF first so the spreadsheet only contains the table you need.',
+      ],
+    },
+    ar: {
+      heading: 'كيف تحوّل PDF إلى Excel',
+      intro:
+        'استخرج النصوص والأرقام من تقرير أو كشف حساب أو قائمة أسعار بصيغة PDF إلى جدول بيانات يمكنك ترتيبه وإجراء الحسابات عليه. تتم المعالجة داخل متصفحك، فلا تغادر مستنداتك المالية جهازك.',
+      steps: [
+        ['أضف ملف PDF', 'اسحب ملف PDF إلى المربع، أو انقر لاختياره من جهازك.'],
+        ['استخرج البيانات', 'تقرأ الأداة كل سطر نصي وتقسّمه إلى خلايا حسب موقعه، صفحة بعد صفحة.'],
+        ['راجع المعاينة', 'تأكد من أن الأعمدة مرتبة بالشكل المتوقع في الصفوف المستخرجة.'],
+        ['نزّل الملف', 'احفظ النتيجة كملف Excel ‏(.xlsx)، أو بصيغة CSV لاستخدامها في Google Sheets.'],
+      ],
+      tipsHeading: 'معلومات مفيدة',
+      tips: [
+        'تعمل الأداة بأفضل شكل مع ملفات PDF المُنشأة من البرامج (فواتير، كشوف حسابات، تقارير) التي يمكن تحديد النص فيها.',
+        'الصفحات الممسوحة ضوئياً عبارة عن صور وليست نصاً. استخدم أداة OCR أولاً ثم حوّل الملف.',
+        'تحتاج صفحات معيّنة فقط؟ استخدم تقسيم PDF أولاً ليحتوي الجدول على البيانات التي تحتاجها فقط.',
+      ],
+    },
+  },
+  '/pdf-to-powerpoint': {
+    related: ['/pdf-to-images', '/pdf-to-word', '/compress', '/merge'],
+    en: {
+      heading: 'How to convert PDF to PowerPoint',
+      intro:
+        'Turn a PDF into a PowerPoint (.pptx) file you can present, reorder and add slides to. Each page becomes its own slide, and the page text is copied into the speaker notes.',
+      steps: [
+        ['Add your PDF', 'Drop the PDF into the box, or click to choose it from your device.'],
+        ['Convert', 'Click Convert to PowerPoint. Every page is rendered as a sharp slide image.'],
+        ['Check the slides', 'Look over the slide previews to confirm all pages came through.'],
+        ['Download the .pptx', 'Save the file and open it in PowerPoint, Keynote or Google Slides.'],
+      ],
+      tipsHeading: 'Good to know',
+      tips: [
+        'Slides keep the exact look of the PDF, including fonts, charts and Arabic text, because each page is placed as a picture.',
+        'Because slides are pictures, you edit them by adding new text boxes or shapes on top rather than changing the original text.',
+        'Need the text to edit freely instead? Use PDF to Word.',
+      ],
+    },
+    ar: {
+      heading: 'كيف تحوّل PDF إلى PowerPoint',
+      intro:
+        'حوّل ملف PDF إلى عرض PowerPoint ‏(.pptx) يمكنك عرضه وإعادة ترتيبه وإضافة شرائح إليه. تصبح كل صفحة شريحة مستقلة، ويُنسخ نص الصفحة إلى ملاحظات المتحدث.',
+      steps: [
+        ['أضف ملف PDF', 'اسحب الملف إلى المربع، أو انقر لاختياره من جهازك.'],
+        ['حوّل الملف', 'انقر على «تحويل إلى PowerPoint». تُرسم كل صفحة كصورة شريحة واضحة.'],
+        ['راجع الشرائح', 'تأكد من معاينة الشرائح أن جميع الصفحات موجودة.'],
+        ['نزّل ملف ‎.pptx', 'احفظ الملف وافتحه في PowerPoint أو Keynote أو Google Slides.'],
+      ],
+      tipsHeading: 'معلومات مفيدة',
+      tips: [
+        'تحافظ الشرائح على شكل ملف PDF تماماً، بما في ذلك الخطوط والرسوم البيانية والنص العربي، لأن كل صفحة توضع كصورة.',
+        'بما أن الشرائح صور، يمكنك التعديل بإضافة مربعات نص أو أشكال فوقها بدلاً من تغيير النص الأصلي.',
+        'تحتاج تعديل النص بحرية؟ استخدم أداة PDF إلى Word.',
+      ],
+    },
+  },
+  '/heic-to-pdf': {
+    related: ['/image-to-pdf', '/merge', '/compress', '/pdf-to-images'],
+    en: {
+      heading: 'How to convert HEIC photos to PDF',
+      intro:
+        'iPhones save photos as HEIC, which many websites and Windows apps won\'t accept. Convert them to a PDF (or to JPG/PNG) right in your browser — handy for documents you photographed with your phone.',
+      steps: [
+        ['Add your HEIC photos', 'Drop one or more .heic or .heif files into the box, or click to choose them.'],
+        ['Choose the output', 'Pick PDF to combine all photos into one document, or JPG / PNG to get separate images.'],
+        ['Convert', 'Click Convert. Each photo becomes one page in the PDF, in the order you added them.'],
+        ['Download', 'Save the PDF or the converted images to your device.'],
+      ],
+      tipsHeading: 'Good to know',
+      tips: [
+        'Photographed an ID, contract or receipt? Converting to PDF makes it easy to upload to forms that only accept PDF.',
+        'Phone photos are large. If the PDF is over an upload limit, run it through Compress PDF.',
+        'To stop iPhone saving HEIC in future: Settings → Camera → Formats → Most Compatible.',
+      ],
+    },
+    ar: {
+      heading: 'كيف تحوّل صور HEIC إلى PDF',
+      intro:
+        'يحفظ الآيفون الصور بصيغة HEIC التي لا تقبلها كثير من المواقع وبرامج ويندوز. حوّلها إلى PDF (أو JPG/PNG) داخل متصفحك مباشرة — مفيد للمستندات التي صوّرتها بجوالك.',
+      steps: [
+        ['أضف صور HEIC', 'اسحب صورة أو أكثر بصيغة ‎.heic أو ‎.heif إلى المربع، أو انقر لاختيارها.'],
+        ['اختر الصيغة', 'اختر PDF لجمع كل الصور في مستند واحد، أو JPG / PNG للحصول على صور منفصلة.'],
+        ['حوّل', 'انقر على «تحويل». تصبح كل صورة صفحة في ملف PDF بالترتيب الذي أضفتها به.'],
+        ['نزّل الملف', 'احفظ ملف PDF أو الصور المحوّلة على جهازك.'],
+      ],
+      tipsHeading: 'معلومات مفيدة',
+      tips: [
+        'صوّرت هوية أو عقداً أو إيصالاً؟ التحويل إلى PDF يسهّل رفعه في النماذج التي تقبل PDF فقط.',
+        'صور الجوال كبيرة الحجم. إذا تجاوز الملف حد الرفع، استخدم أداة ضغط PDF.',
+        'لتجنّب صيغة HEIC مستقبلاً في الآيفون: الإعدادات ← الكاميرا ← التنسيقات ← الأكثر توافقاً.',
+      ],
+    },
+  },
+  '/unlock-pdf': {
+    related: ['/encrypt', '/merge', '/compress', '/pdf-to-word'],
+    en: {
+      heading: 'How to unlock a PDF',
+      intro:
+        'Remove the restrictions that stop you printing, copying or editing a PDF, or remove the open password from a file you already have the password for. Everything happens in your browser, so the document and password are never uploaded.',
+      steps: [
+        ['Add the locked PDF', 'Drop the PDF into the box, or click to choose it from your device.'],
+        ['Click Unlock PDF', 'Print, copy and edit restrictions are removed straight away.'],
+        ['Enter the password if asked', 'If the PDF needs a password to open, type it in and click Unlock again.'],
+        ['Download', 'Save the unlocked copy. It opens without a password and has no restrictions.'],
+      ],
+      tipsHeading: 'Good to know',
+      tips: [
+        'Only unlock documents you own or have permission to use.',
+        'This tool does not guess or crack passwords. For a PDF that asks for a password to open, you need to know it.',
+        'Useful for bank statements and payslips that arrive password-protected and must be uploaded to another site.',
+      ],
+    },
+    ar: {
+      heading: 'كيف تفك قفل ملف PDF',
+      intro:
+        'أزل القيود التي تمنع طباعة ملف PDF أو نسخ محتواه أو تعديله، أو أزل كلمة مرور الفتح من ملف تعرف كلمة مروره. تتم العملية داخل متصفحك، فلا يُرفع المستند ولا كلمة المرور.',
+      steps: [
+        ['أضف ملف PDF المقفل', 'اسحب الملف إلى المربع، أو انقر لاختياره من جهازك.'],
+        ['انقر على «فك القفل»', 'تُزال قيود الطباعة والنسخ والتعديل فوراً.'],
+        ['أدخل كلمة المرور عند الطلب', 'إذا كان الملف يحتاج كلمة مرور للفتح، اكتبها ثم انقر على فك القفل مرة أخرى.'],
+        ['نزّل الملف', 'احفظ النسخة المفتوحة، فهي تُفتح بدون كلمة مرور وبدون قيود.'],
+      ],
+      tipsHeading: 'معلومات مفيدة',
+      tips: [
+        'افتح فقط المستندات التي تملكها أو لديك إذن باستخدامها.',
+        'الأداة لا تخمّن كلمات المرور ولا تكسرها. للملفات التي تطلب كلمة مرور للفتح يجب أن تعرفها.',
+        'مفيدة لكشوف الحسابات البنكية ومسيرات الرواتب التي تصل محمية بكلمة مرور وتحتاج رفعها في موقع آخر.',
+      ],
+    },
+  },
+  '/pdf-redact': {
+    related: ['/pdf-signature', '/compress', '/merge', '/unlock-pdf'],
+    en: {
+      heading: 'How to redact a PDF',
+      intro:
+        'Black out names, ID numbers, account numbers or salaries before you share a document. Redacted pages are rebuilt as flat images, so the hidden text is removed from the file — not just covered with a box that can be copied from.',
+      steps: [
+        ['Add your PDF', 'Drop the PDF into the box. Each page appears as a preview.'],
+        ['Draw boxes', 'Drag over anything you want hidden. Use the arrows to move between pages; Undo removes the last box.'],
+        ['Download', 'Click Download Redacted PDF. Pages with boxes are flattened, other pages stay as they were.'],
+        ['Double-check', 'Open the file and try selecting text in the blacked-out areas — nothing should copy.'],
+      ],
+      tipsHeading: 'Good to know',
+      tips: [
+        'Redacted pages become images, so their remaining text can no longer be searched or selected. Other pages keep their text.',
+        'Draw boxes slightly larger than the text so no edges of letters show.',
+        'Document title and author details are cleared too, since they can contain names.',
+      ],
+    },
+    ar: {
+      heading: 'كيف تحجب معلومات في ملف PDF',
+      intro:
+        'اطمس الأسماء وأرقام الهوية وأرقام الحسابات أو الرواتب قبل مشاركة المستند. تُعاد بناء الصفحات المحجوبة كصور مسطّحة، فيُحذف النص المخفي من الملف فعلياً — وليس مجرد مربع أسود يمكن النسخ من تحته.',
+      steps: [
+        ['أضف ملف PDF', 'اسحب الملف إلى المربع، وستظهر كل صفحة كمعاينة.'],
+        ['ارسم المربعات', 'اسحب فوق أي جزء تريد إخفاءه. استخدم الأسهم للتنقل بين الصفحات، وزر التراجع لحذف آخر مربع.'],
+        ['نزّل الملف', 'انقر على تنزيل الملف المحجوب. تُسطّح الصفحات التي تحتوي مربعات، وتبقى الصفحات الأخرى كما هي.'],
+        ['تحقّق', 'افتح الملف وحاول تحديد النص في المناطق السوداء — يجب ألا يُنسخ شيء.'],
+      ],
+      tipsHeading: 'معلومات مفيدة',
+      tips: [
+        'الصفحات المحجوبة تصبح صوراً، فلا يمكن البحث في نصها أو تحديده بعد ذلك. أما الصفحات الأخرى فتحتفظ بنصها.',
+        'ارسم المربعات أكبر قليلاً من النص حتى لا تظهر أطراف الحروف.',
+        'يتم أيضاً مسح عنوان المستند واسم المؤلف لأنها قد تحتوي على أسماء.',
+      ],
+    },
+  },
+  '/crop-pages': {
+    related: ['/rotate', '/split', '/delete-pages', '/compress'],
+    en: {
+      heading: 'How to crop PDF pages',
+      intro:
+        'Trim white margins, scanner borders or headers and footers from every page of a PDF. Set how much to cut from each side and the tool applies it to all pages in your browser.',
+      steps: [
+        ['Add your PDF', 'Drop the PDF into the box, or click to choose it.'],
+        ['Set the margins', 'Enter how much to remove from the top, right, bottom and left, in points (72 points = 1 inch ≈ 2.5 cm).'],
+        ['Crop', 'Click Crop. The same margins are trimmed from every page.'],
+        ['Download', 'Check the summary and save the cropped PDF.'],
+      ],
+      tipsHeading: 'Good to know',
+      tips: [
+        'Start small (20–40 points) and increase if needed. Cropping too much can cut into the content.',
+        'Cropping hides the trimmed area rather than deleting it, so the file size usually stays about the same. Use Compress PDF to make it smaller.',
+        'Pages scanned sideways? Rotate PDF first, then crop.',
+      ],
+    },
+    ar: {
+      heading: 'كيف تقص صفحات PDF',
+      intro:
+        'أزل الهوامش البيضاء أو حواف الماسح الضوئي أو الترويسة والتذييل من جميع صفحات ملف PDF. حدّد مقدار القص من كل جانب وستطبّقه الأداة على كل الصفحات داخل متصفحك.',
+      steps: [
+        ['أضف ملف PDF', 'اسحب الملف إلى المربع، أو انقر لاختياره.'],
+        ['حدّد الهوامش', 'أدخل مقدار القص من الأعلى واليمين والأسفل واليسار بالنقاط (72 نقطة = 1 إنش ≈ 2.5 سم).'],
+        ['قص', 'انقر على «قص». تُقص نفس الهوامش من كل الصفحات.'],
+        ['نزّل الملف', 'راجع الملخص واحفظ ملف PDF بعد القص.'],
+      ],
+      tipsHeading: 'معلومات مفيدة',
+      tips: [
+        'ابدأ بقيمة صغيرة (20–40 نقطة) وزدها عند الحاجة. القص الزائد قد يقطع جزءاً من المحتوى.',
+        'القص يخفي المنطقة المقصوصة ولا يحذفها، لذلك يبقى حجم الملف تقريباً كما هو. استخدم ضغط PDF لتصغيره.',
+        'الصفحات ممسوحة بالعرض؟ استخدم تدوير PDF أولاً ثم قص.',
+      ],
+    },
+  },
+  '/flatten': {
+    related: ['/pdf-form-filler', '/pdf-signature', '/compress', '/merge'],
+    en: {
+      heading: 'How to flatten a PDF',
+      intro:
+        'Flattening turns filled-in form fields into ordinary page content, so the answers can no longer be changed and they look the same in every PDF viewer. Do it before you send a completed form or signed document.',
+      steps: [
+        ['Add your PDF', 'Drop the filled-in PDF into the box, or click to choose it.'],
+        ['Click Flatten PDF', 'Form fields are burned into the pages and the editable fields are removed.'],
+        ['Check the preview', 'Make sure your typed answers are still visible on the pages.'],
+        ['Download', 'Save the flattened copy and send that one.'],
+      ],
+      tipsHeading: 'Good to know',
+      tips: [
+        'Keep the original too, in case you need to change an answer later.',
+        'Some apps hide form answers when printing or show them differently. A flattened PDF looks identical everywhere.',
+        'Fill the form first with PDF Form Filler, then flatten it.',
+      ],
+    },
+    ar: {
+      heading: 'كيف تسطّح ملف PDF',
+      intro:
+        'التسطيح يحوّل حقول النموذج المعبّأة إلى محتوى عادي في الصفحة، فلا يمكن تغيير الإجابات بعد ذلك وتظهر بنفس الشكل في أي برنامج. قم به قبل إرسال نموذج مكتمل أو مستند موقّع.',
+      steps: [
+        ['أضف ملف PDF', 'اسحب ملف PDF المعبّأ إلى المربع، أو انقر لاختياره.'],
+        ['انقر على «تسطيح PDF»', 'تُدمج حقول النموذج في الصفحات وتُزال الحقول القابلة للتعديل.'],
+        ['راجع المعاينة', 'تأكد أن إجاباتك المكتوبة ما زالت ظاهرة في الصفحات.'],
+        ['نزّل الملف', 'احفظ النسخة المسطّحة وأرسلها.'],
+      ],
+      tipsHeading: 'معلومات مفيدة',
+      tips: [
+        'احتفظ بالملف الأصلي أيضاً في حال احتجت تعديل إجابة لاحقاً.',
+        'بعض البرامج تُخفي إجابات النماذج عند الطباعة أو تعرضها بشكل مختلف، أما الملف المسطّح فيظهر بنفس الشكل في كل مكان.',
+        'عبّئ النموذج أولاً بأداة تعبئة النماذج، ثم سطّحه.',
+      ],
+    },
+  },
+  '/compare-pdf': {
+    related: ['/pdf-to-word', '/ocr-pdf', '/merge', '/split'],
+    en: {
+      heading: 'How to compare two PDFs',
+      intro:
+        'Check what changed between two versions of a contract, quote or report. The tool compares the text of both files page by page and shows a similarity score plus the pages that were added, removed or changed.',
+      steps: [
+        ['Add the original', 'Drop the first (older) version into File 1.'],
+        ['Add the new version', 'Drop the updated version into File 2.'],
+        ['Compare', 'Click Compare to see the similarity percentage and a list of differences by page.'],
+        ['Review the changes', 'Open the changed pages in both files and read the highlighted text side by side.'],
+      ],
+      tipsHeading: 'Good to know',
+      tips: [
+        'The comparison uses the text inside the PDFs. Scanned pages have no text — run them through OCR PDF first.',
+        'Layout, colour and image changes are not detected; only text differences are.',
+        'Both files stay on your device, which matters for contracts and price quotes.',
+      ],
+    },
+    ar: {
+      heading: 'كيف تقارن بين ملفي PDF',
+      intro:
+        'اعرف ما الذي تغيّر بين نسختين من عقد أو عرض سعر أو تقرير. تقارن الأداة نص الملفين صفحة بصفحة وتعرض نسبة التشابه والصفحات التي أُضيفت أو حُذفت أو تغيّرت.',
+      steps: [
+        ['أضف النسخة الأصلية', 'اسحب النسخة الأولى (الأقدم) إلى «الملف 1».'],
+        ['أضف النسخة الجديدة', 'اسحب النسخة المحدّثة إلى «الملف 2».'],
+        ['قارن', 'انقر على «مقارنة» لرؤية نسبة التشابه وقائمة الاختلافات حسب الصفحة.'],
+        ['راجع التغييرات', 'افتح الصفحات المتغيّرة في الملفين واقرأ النص جنباً إلى جنب.'],
+      ],
+      tipsHeading: 'معلومات مفيدة',
+      tips: [
+        'تعتمد المقارنة على النص داخل الملفات. الصفحات الممسوحة ضوئياً لا تحتوي نصاً، فاستخدم OCR أولاً.',
+        'لا يتم اكتشاف تغييرات التنسيق أو الألوان أو الصور، بل اختلافات النص فقط.',
+        'يبقى الملفان على جهازك، وهذا مهم للعقود وعروض الأسعار.',
+      ],
+    },
+  },
 };
 
 /** Short tool names for "Related tools" links. */
@@ -410,4 +706,15 @@ export const toolLinkNames: Record<string, { en: string; ar: string }> = {
   '/ocr-pdf': { en: 'OCR PDF', ar: 'استخراج النص OCR' },
   '/pdf-signature': { en: 'Sign PDF', ar: 'توقيع PDF' },
   '/rotate': { en: 'Rotate PDF', ar: 'تدوير PDF' },
+  '/pdf-to-excel': { en: 'PDF to Excel', ar: 'PDF إلى Excel' },
+  '/pdf-to-powerpoint': { en: 'PDF to PowerPoint', ar: 'PDF إلى PowerPoint' },
+  '/heic-to-pdf': { en: 'HEIC to PDF', ar: 'HEIC إلى PDF' },
+  '/unlock-pdf': { en: 'Unlock PDF', ar: 'فك قفل PDF' },
+  '/pdf-redact': { en: 'Redact PDF', ar: 'حجب معلومات PDF' },
+  '/crop-pages': { en: 'Crop PDF', ar: 'قص صفحات PDF' },
+  '/flatten': { en: 'Flatten PDF', ar: 'تسطيح PDF' },
+  '/compare-pdf': { en: 'Compare PDF', ar: 'مقارنة ملفات PDF' },
+  '/encrypt': { en: 'Protect PDF', ar: 'حماية PDF' },
+  '/delete-pages': { en: 'Delete pages', ar: 'حذف صفحات' },
+  '/pdf-form-filler': { en: 'PDF Form Filler', ar: 'تعبئة نماذج PDF' },
 };

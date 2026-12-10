@@ -1,4 +1,5 @@
 import SEOHead from '@/components/SEOHead';
+import ToolGuide from '@/components/ToolGuide';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import PDFPageCrop from '@/components/PDFPageCrop';
 import { useI18n } from '@/hooks/useI18n';
@@ -18,6 +19,7 @@ const CropPages = () => {
         <p className="mt-2 text-muted-foreground">{tt('page.cropPages.sub', lang)}</p>
       </div>
       <PDFPageCrop />
+      <ToolGuide path="/crop-pages" />
     </ToolPageLayout>
   );
 };

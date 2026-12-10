@@ -1,4 +1,5 @@
 import SEOHead from '@/components/SEOHead';
+import ToolGuide from '@/components/ToolGuide';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import PDFComparison from '@/components/PDFComparison';
 import ToolFAQ from '@/components/ToolFAQ';
@@ -21,6 +22,7 @@ const PdfComparison = () => {
         <p className="mt-2 text-muted-foreground">{tt('page.comparePdf.sub', lang)}</p>
       </div>
       <PDFComparison />
+      <ToolGuide path="/compare-pdf" />
       <ToolFAQ toolId="comparePdf" />
     </ToolPageLayout>
   );

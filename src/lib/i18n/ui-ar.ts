@@ -183,4 +183,13 @@ export const uiAr: Record<string, string> = {
   'Polish': 'البولندية',
   'Ukrainian': 'الأوكرانية',
   'Vietnamese': 'الفيتنامية',
+  'Unknown': 'غير معروف',
+  'Unlock PDF': 'فك القفل',
+  'Unlocking…': 'جارٍ فك القفل…',
+  'PDF unlocked! Restrictions removed.': 'تم فك قفل الملف وإزالة القيود!',
+  'Wrong password. Please try again.': 'كلمة المرور غير صحيحة. حاول مرة أخرى.',
+  'This PDF needs a password to open. Enter it below.': 'هذا الملف يحتاج كلمة مرور للفتح. أدخلها بالأسفل.',
+  'Failed to unlock PDF. Contact {email} for help.': 'تعذّر فك قفل الملف. تواصل مع {email} للمساعدة.',
+  'Enter the PDF password': 'أدخل كلمة مرور ملف PDF',
+  'Removes print, copy and edit restrictions. For a PDF that asks for a password to open, you need to know that password.': 'تزيل قيود الطباعة والنسخ والتعديل. إذا كان الملف يطلب كلمة مرور للفتح، فيجب أن تعرفها.',
 };

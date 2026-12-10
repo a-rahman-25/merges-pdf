@@ -198,17 +198,35 @@ export async function addPageNumbers(
 export async function flattenPDF(file: File): Promise<Uint8Array> {
   const { PDFDocument } = await loadPdfLib();
   const buffer = await file.arrayBuffer();
-  const srcDoc = await PDFDocument.load(buffer, { ignoreEncryption: true });
-  const newDoc = await PDFDocument.create();
-  const pages = await newDoc.copyPages(srcDoc, srcDoc.getPageIndices());
-  pages.forEach(page => newDoc.addPage(page));
-  newDoc.setTitle('');
-  newDoc.setAuthor('');
-  newDoc.setSubject('');
-  newDoc.setKeywords([]);
-  newDoc.setProducer('MergesPDF');
-  newDoc.setCreator('MergesPDF');
-  return newDoc.save();
+  const doc = await PDFDocument.load(buffer, { ignoreEncryption: true });
+  // Burn form fields into the page content so they can no longer be edited.
+  // (The old version only copied pages, which left the editable fields in place.)
+  try {
+    doc.getForm().flatten({ updateFieldAppearances: true });
+  } catch {
+    // e.g. Arabic field values the standard font can't redraw: keep the existing appearances
+    try {
+      doc.getForm().flatten({ updateFieldAppearances: false });
+    } catch (err) {
+      console.warn('[flatten] form flatten failed', err);
+    }
+  }
+  // Drop any widget references left pointing at removed field objects
+  for (const page of doc.getPages()) {
+    const annots = page.node.Annots();
+    if (!annots) continue;
+    for (let k = annots.size() - 1; k >= 0; k--) {
+      const ref = annots.get(k);
+      if (!doc.context.lookup(ref)) annots.remove(k);
+    }
+  }
+  doc.setTitle('');
+  doc.setAuthor('');
+  doc.setSubject('');
+  doc.setKeywords([]);
+  doc.setProducer('MergesPDF');
+  doc.setCreator('MergesPDF');
+  return doc.save();
 }
 
 export function formatFileSize(bytes: number): string {

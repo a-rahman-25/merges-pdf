@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { isNoindexPath, CANONICAL_OVERRIDES } from '@/lib/seo-index';
 import { allTools } from '@/lib/tools-data';
 import { translations } from '@/lib/translations';
 
@@ -104,7 +105,22 @@ const SEOHead = ({ title, description, path, faqs, jsonLd, singleLang }: SEOHead
       canonical.rel = 'canonical';
       document.head.appendChild(canonical);
     }
-    canonical.href = `${BASE_URL}${pagePath}`;
+    const canonicalPath = CANONICAL_OVERRIDES[path] ? (isAr ? `/ar${CANONICAL_OVERRIDES[path]}` : CANONICAL_OVERRIDES[path]) : pagePath;
+    canonical.href = `${BASE_URL}${canonicalPath}`;
+
+    // Thin pages: keep them usable but out of Google's index
+    const noindex = isNoindexPath(path);
+    let robots = document.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
+    if (noindex) {
+      if (!robots) {
+        robots = document.createElement('meta');
+        robots.name = 'robots';
+        document.head.appendChild(robots);
+      }
+      robots.content = 'noindex, follow';
+    } else if (robots && robots.content.startsWith('noindex')) {
+      robots.remove();
+    }
 
     // hreflang alternates (en / ar / x-default) for the two indexable locales
     const tool = pageTool;
@@ -190,4 +206,4 @@ const SEOHead = ({ title, description, path, faqs, jsonLd, singleLang }: SEOHead
   return null;
 };
 
-export default SEOHead;
+export default SEOHead;

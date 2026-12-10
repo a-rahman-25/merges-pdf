@@ -12,45 +12,37 @@ import { logToolUsage } from '@/lib/analytics';
 
 GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.mjs', import.meta.url).toString();
 
+interface Slide { page: number; text: string; width: number; height: number; image: string }
+
 const PDFToPowerPoint = () => {
   const [file, setFile] = useState<{ file: File; name: string; size: number; pageCount: number } | null>(null);
   const [processing, setProcessing] = useState(false);
-  const [result, setResult] = useState<{ slides: { page: number; text: string; width: number; height: number }[] } | null>(null);
+  const [result, setResult] = useState<{ slides: Slide[] } | null>(null);
+  const [progress, setProgress] = useState(0);
 
-  const doDownload = useCallback((_filename?: string) => {
+  const doDownload = useCallback(async (_filename?: string) => {
     if (!result || !file) return;
-    // Generate a simple HTML-based presentation (PPTX generation would need a large library)
-    const html = `<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8">
-<title>${file.name.replace(/\.pdf$/i, '')} - Presentation</title>
-<style>
-  body { margin: 0; font-family: Arial, sans-serif; }
-  .slide { width: 960px; min-height: 720px; margin: 40px auto; padding: 60px; box-sizing: border-box; background: white; border: 1px solid #ddd; box-shadow: 0 4px 20px rgba(0,0,0,0.1); page-break-after: always; position: relative; }
-  .slide-number { position: absolute; bottom: 20px; right: 30px; color: #999; font-size: 14px; }
-  .slide h2 { color: #333; margin-bottom: 30px; font-size: 28px; }
-  .slide p { color: #555; font-size: 16px; line-height: 1.8; white-space: pre-wrap; }
-  @media print { .slide { box-shadow: none; border: none; margin: 0; } }
-</style>
-</head>
-<body>
-${result.slides.map((s) => `
-<div class="slide">
-  <h2>Slide ${s.page}</h2>
-  <p>${s.text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>
-  <div class="slide-number">${s.page} / ${result.slides.length}</div>
-</div>`).join('\n')}
-</body>
-</html>`;
-    const blob = new Blob([html], { type: 'text/html' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = _filename || file.name.replace(/\.pdf$/i, '_presentation.html');
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success('Downloaded!');
+    try {
+      // Real .pptx: every PDF page becomes a full-slide picture, its text goes into the speaker notes
+      const { default: PptxGenJS } = await import('pptxgenjs');
+      const pptx = new PptxGenJS();
+      const first = result.slides[0];
+      const W = 10;
+      const H = +(W * (first.height / first.width)).toFixed(3);
+      pptx.defineLayout({ name: 'PDF', width: W, height: H });
+      pptx.layout = 'PDF';
+      for (const sl of result.slides) {
+        const slide = pptx.addSlide();
+        slide.addImage({ data: sl.image, x: 0, y: 0, w: W, h: H });
+        if (sl.text.trim()) slide.addNotes(sl.text);
+      }
+      const name = (_filename || file.name.replace(/\.pdf$/i, '')).replace(/\.(pptx|pdf)$/i, '') + '.pptx';
+      await pptx.writeFile({ fileName: name });
+      toast.success('Downloaded!');
+    } catch (err) {
+      console.error(err);
+      toast.error('Failed to create the PowerPoint file.');
+    }
   }, [result, file]);
 
   const { showReview, triggerDownload, handleSubmit, handleSkip } = useReviewBeforeDownload(doDownload, 'PDF to PowerPoint');
@@ -66,17 +58,28 @@ ${result.slides.map((s) => `
   const handleConvert = async () => {
     if (!file) return;
     setProcessing(true);
+    setProgress(0);
     try {
       const buffer = await file.file.arrayBuffer();
       const pdf = await getDocument({ data: buffer }).promise;
-      const slides: { page: number; text: string; width: number; height: number }[] = [];
+      const slides: Slide[] = [];
 
       for (let i = 1; i <= pdf.numPages; i++) {
         const page = await pdf.getPage(i);
         const content = await page.getTextContent();
-        const viewport = page.getViewport({ scale: 1 });
+        const base = page.getViewport({ scale: 1 });
+        const viewport = page.getViewport({ scale: Math.min(3, 1600 / base.width) });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.ceil(viewport.width);
+        canvas.height = Math.ceil(viewport.height);
+        const ctx = canvas.getContext('2d')!;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport, canvas } as any).promise;
         const text = content.items.map((item: any) => item.str).join(' ');
-        slides.push({ page: i, text, width: viewport.width, height: viewport.height });
+        slides.push({ page: i, text, width: base.width, height: base.height, image: canvas.toDataURL('image/jpeg', 0.88) });
+        canvas.width = 0;
+        setProgress(Math.round((i / pdf.numPages) * 100));
       }
 
       setResult({ slides });
@@ -117,7 +120,7 @@ ${result.slides.map((s) => `
               </div>
             </div>
             <Button onClick={handleConvert} disabled={processing} size="lg" className="w-full gap-2 text-base font-semibold h-14 rounded-xl">
-              {processing ? <><Loader2 className="h-5 w-5 animate-spin" /> Converting…</> : <><Presentation className="h-5 w-5" /> Convert to Presentation</>}
+              {processing ? <><Loader2 className="h-5 w-5 animate-spin" /> Converting… {progress}%</> : <><Presentation className="h-5 w-5" /> Convert to PowerPoint</>}
             </Button>
           </motion.div>
         ) : (
@@ -127,12 +130,10 @@ ${result.slides.map((s) => `
                 <Presentation className="h-5 w-5 text-primary" />
                 <h3 className="font-semibold text-foreground">Presentation Ready</h3>
               </div>
-              <p className="text-sm text-muted-foreground">{result.slides.length} slide(s) extracted from your PDF. Each page becomes a slide.</p>
+              <p className="text-sm text-muted-foreground">{result.slides.length} slide(s). Each page becomes a slide in a .pptx file, with the page text in the speaker notes.</p>
               <div className="grid grid-cols-4 gap-2 mt-3">
                 {result.slides.slice(0, 8).map((s) => (
-                  <div key={s.page} className="aspect-[4/3] rounded-lg border border-border bg-muted/50 flex items-center justify-center text-xs text-muted-foreground">
-                    Slide {s.page}
-                  </div>
+                  <img key={s.page} src={s.image} alt={`Slide ${s.page}`} className="w-full rounded-lg border border-border bg-white object-contain" />
                 ))}
                 {result.slides.length > 8 && (
                   <div className="aspect-[4/3] rounded-lg border border-border bg-muted/50 flex items-center justify-center text-xs text-muted-foreground">
@@ -142,7 +143,7 @@ ${result.slides.map((s) => `
               </div>
             </div>
             <Button onClick={() => triggerDownload()} size="lg" className="w-full gap-2 text-base font-semibold h-14 rounded-xl">
-              <Download className="h-5 w-5" /> Download Presentation
+              <Download className="h-5 w-5" /> Download PowerPoint (.pptx)
             </Button>
             <Button onClick={reset} variant="outline" size="lg" className="w-full gap-2 rounded-xl">
               <RotateCcw className="h-4 w-4" /> Convert Another

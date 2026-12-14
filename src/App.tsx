@@ -1,15 +1,13 @@
-import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { lazy, Suspense, useEffect } from "react";
 import { I18nProvider, useI18n } from "./hooks/useI18n";
 import usePageTracking from "./hooks/usePageTracking";
-import NotFound from "./pages/NotFound";
+const NotFound = lazy(() => import("./pages/NotFound"));
 import HomeSkeleton from "./components/HomeSkeleton";
 import ToolPageSkeleton from "./components/ToolPageSkeleton";
-import AIDailyLimitNotice from "./components/AIDailyLimitNotice";
+import AIDailyLimitGate from "./components/AIDailyLimitGate";
 
 const Index = lazy(() => import("./pages/Index"));
 const Merge = lazy(() => import("./pages/Merge"));
@@ -257,11 +255,10 @@ const ProcessingHistory = lazy(() => import("./components/ProcessingHistory"));
 const App = () => (
   <I18nProvider>
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
+      <>
         <Sonner />
         <BrowserRouter>
-          <AIDailyLimitNotice />
+          <AIDailyLimitGate />
           <Suspense fallback={<HomeSkeleton />}>
             <AnimatedRoutes />
           </Suspense>
@@ -283,7 +280,7 @@ const App = () => (
             <ProcessingHistory />
           </Suspense>
         </BrowserRouter>
-      </TooltipProvider>
+      </>
     </QueryClientProvider>
   </I18nProvider>
 );

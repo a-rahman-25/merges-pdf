@@ -190,13 +190,13 @@ const Index = () => {
         <div className="absolute inset-0 bg-gradient-to-br from-accent via-background to-background" />
         <div className="relative mx-auto max-w-6xl px-4 sm:px-6 py-16 sm:py-20 md:py-32">
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
             className="text-center"
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
+              initial={false}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.5, delay: 0.1 }}
               className="mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 text-sm text-muted-foreground shadow-sm"
@@ -209,7 +209,7 @@ const Index = () => {
               <span className="gradient-text">{t('hero.title2')}</span>
             </h1>
             <motion.p
-              initial={{ opacity: 0 }}
+              initial={false}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.3, duration: 0.5 }}
               className="mx-auto mt-5 sm:mt-6 max-w-2xl text-base sm:text-lg text-muted-foreground md:text-xl leading-relaxed"
@@ -218,7 +218,7 @@ const Index = () => {
               {t('hero.subtitle')}
             </motion.p>
             <motion.div
-              initial={{ opacity: 0, y: 12 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.45, duration: 0.5 }}
               className="mt-8 sm:mt-10 flex flex-col items-center gap-3 sm:flex-row sm:justify-center"
@@ -234,7 +234,7 @@ const Index = () => {
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0 }}
+              initial={false}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.6, duration: 0.5 }}
               className="mt-8 sm:mt-10 flex flex-wrap justify-center gap-3 sm:gap-4 text-xs sm:text-sm text-muted-foreground"

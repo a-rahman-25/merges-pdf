@@ -1,9 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, MessageCircle, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
-import { supabase } from '@/integrations/supabase/client';
 
 const SURVEY_KEY = 'mergespdf_survey_dismissed';
 
@@ -13,15 +12,13 @@ const SURVEY_KEY = 'mergespdf_survey_dismissed';
  * pre-download ReviewDialog instead.
  */
 const UserSurvey = ({ inline = false }: { inline?: boolean }) => {
-  const [visible, setVisible] = useState(false);
+  // Decide visibility on the first render (not in an effect) so the survey doesn't
+  // pop in after paint and push the rest of the homepage down (layout shift).
+  const [visible, setVisible] = useState(() => {
+    try { return inline && !localStorage.getItem(SURVEY_KEY); } catch { return false; }
+  });
   const [selected, setSelected] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
-
-  useEffect(() => {
-    const dismissed = localStorage.getItem(SURVEY_KEY);
-    if (dismissed) return;
-    if (inline) setVisible(true);
-  }, [inline]);
 
   const dismiss = () => {
     setVisible(false);
@@ -33,6 +30,7 @@ const UserSurvey = ({ inline = false }: { inline?: boolean }) => {
     setSubmitted(true);
     localStorage.setItem(SURVEY_KEY, 'true');
     try {
+      const { supabase } = await import('@/integrations/supabase/client');
       await supabase.from('contact_submissions').insert({
         name: 'Survey Response',
         email: 'survey@mergespdf.com',
@@ -58,7 +56,7 @@ const UserSurvey = ({ inline = false }: { inline?: boolean }) => {
     <AnimatePresence>
       {!submitted ? (
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
           className="relative rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/5 via-card to-accent/30 p-6 sm:p-8"

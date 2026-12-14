@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback } from 'react';
 import { logToolUsage } from '@/lib/analytics';
-import { toast } from '@/hooks/use-toast';
+import { toast } from '@/lib/notify';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Download, Upload, Image, Loader2, Trash2, PackagePlus, X } from 'lucide-react';

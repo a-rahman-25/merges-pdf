@@ -1,6 +1,5 @@
 import { useState, useCallback } from 'react';
 import { toast } from 'sonner';
-import { supabase } from '@/integrations/supabase/client';
 
 /**
  * Hook that downloads immediately and occasionally asks for a review afterwards.
@@ -41,14 +40,14 @@ export function useReviewBeforeDownload(downloadFn: (filename?: string) => void,
     } catch { /* ignore */ }
 
     // Send via email (fire and forget)
-    supabase.functions.invoke('send-review-email', {
+    import('@/integrations/supabase/client').then(({ supabase }) => supabase.functions.invoke('send-review-email', {
       body: {
         rating,
         feedback,
         toolName: toolName || 'Unknown Tool',
         date: new Date().toISOString(),
       },
-    }).catch(() => { /* silently fail */ });
+    })).catch(() => { /* silently fail */ });
 
     toast.success('Thanks for your feedback!');
   }, [toolName]);

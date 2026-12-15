@@ -406,5 +406,10 @@
   "w2p.help": "In the window that opens, choose “Save as PDF” as the printer/destination, then click Save. On iPhone, tap Share → Save to Files. Your file never leaves your device.",
   "w2p.preview": "Document preview",
   "cmp.page1": "{n} page",
-  "cmp.pages": "{n} pages"
+  "cmp.pages": "{n} pages",
+  "stats.tools": "Free PDF tools",
+  "stats.languages": "Languages",
+  "stats.price": "Price — no sign-up",
+  "cta.subtitle2": "Merge, compress, convert and sign PDFs privately in your browser. Free, no sign-up.",
+  "stats.zero": "Zero"
 }

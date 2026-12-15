@@ -1,105 +1,48 @@
-import { useState, useCallback } from 'react';
+import { useState } from 'react';
 import { Loader2, RotateCcw, Globe } from 'lucide-react';
 import { toast } from 'sonner';
 import { logToolUsage } from '@/lib/analytics';
-import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { downloadBlob } from '@/lib/pdf-utils';
-import ReviewDialog from '@/components/ReviewDialog';
-import { useReviewBeforeDownload } from '@/hooks/useReviewBeforeDownload';
+import PrintPdfPreview from '@/components/PrintPdfPreview';
+import { addAutoDir, buildPrintDocument, neutraliseCss, sanitizeHtml } from '@/lib/print-document';
+
+/*
+ * HTML -> PDF in the browser. The HTML is cleaned (no scripts, forms or
+ * external loads), laid out as an A4 document and saved with the browser's
+ * "Save as PDF". The old version drew plain text with a built-in PDF font,
+ * which dropped all formatting and crashed on Arabic.
+ */
+function htmlToPrintDocument(source: string, title: string): string {
+  const doc = new DOMParser().parseFromString(source, 'text/html');
+  // Keep the page's own inline <style> rules, minus anything that loads from the network
+  const css = Array.from(doc.querySelectorAll('style')).map((s) => neutraliseCss(s.textContent || '')).join('\n');
+  doc.querySelectorAll('style').forEach((s) => s.remove());
+  // Relative links/images can't be resolved from an uploaded file, so drop them; keep absolute https and data: images
+  sanitizeHtml(doc.body, (url, attr) => {
+    if (attr === 'href') return url.startsWith('#') ? url : null;
+    return /^(https:|data:image\/)/i.test(url) ? url : null;
+  });
+  addAutoDir(doc.body);
+  const pageTitle = doc.title || title;
+  const htmlDir = doc.documentElement.getAttribute('dir');
+  const body = htmlDir ? `<div dir="${htmlDir === 'rtl' ? 'rtl' : 'ltr'}">${doc.body.innerHTML}</div>` : doc.body.innerHTML;
+  return buildPrintDocument(body, pageTitle, css);
+}
 
 const WebpageToPDF = () => {
   const [html, setHtml] = useState('');
   const [processing, setProcessing] = useState(false);
   const [mode, setMode] = useState<'paste' | 'file'>('paste');
   const [fileName, setFileName] = useState('');
+  const [docHtml, setDocHtml] = useState<string | null>(null);
 
-  const doDownload = useCallback((filename?: string) => {
-    if (!html) return;
-    convertAndDownload(html, filename || 'webpage.pdf');
-  }, [html]);
-
-  const { showReview, triggerDownload, handleSubmit, handleSkip } = useReviewBeforeDownload(doDownload, 'Webpage to PDF');
-
-  const convertAndDownload = async (content: string, outputName: string) => {
+  const convert = () => {
+    if (!html.trim()) return;
     setProcessing(true);
     try {
-      const pdf = await PDFDocument.create();
-      const font = await pdf.embedFont(StandardFonts.Helvetica);
-      const boldFont = await pdf.embedFont(StandardFonts.HelveticaBold);
-      const fontSize = 11;
-      const margin = 50;
-      const pageWidth = 595;
-      const pageHeight = 842;
-      const lineHeight = 16;
-      const maxWidth = pageWidth - margin * 2;
-
-      // Parse HTML to extract text content
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(content, 'text/html');
-      
-      // Get title
-      const title = doc.title || doc.querySelector('h1')?.textContent || 'Webpage';
-      
-      // Extract structured text
-      const blocks: { text: string; isHeading: boolean }[] = [];
-      const walk = (el: Element) => {
-        const tag = el.tagName?.toLowerCase();
-        if (['script', 'style', 'noscript', 'svg'].includes(tag)) return;
-        if (['h1','h2','h3','h4','h5','h6'].includes(tag)) {
-          const t = el.textContent?.trim();
-          if (t) blocks.push({ text: t, isHeading: true });
-        } else if (['p','li','td','th','div','span','a','blockquote','pre','code'].includes(tag)) {
-          const t = el.textContent?.trim();
-          if (t && t.length > 0) blocks.push({ text: t, isHeading: false });
-        }
-        for (const child of Array.from(el.children)) walk(child);
-      };
-      // Only walk body children to avoid duplicates
-      if (doc.body) {
-        for (const child of Array.from(doc.body.children)) walk(child);
-      }
-
-      // Deduplicate consecutive identical blocks
-      const deduped = blocks.filter((b, i) => i === 0 || b.text !== blocks[i - 1].text);
-
-      let page = pdf.addPage([pageWidth, pageHeight]);
-      let y = pageHeight - margin;
-
-      // Title
-      const titleLines = wrapText(title, boldFont, 18, maxWidth);
-      for (const line of titleLines) {
-        page.drawText(line, { x: margin, y, font: boldFont, size: 18, color: rgb(0.1, 0.1, 0.1) });
-        y -= 26;
-      }
-      y -= 10;
-      page.drawLine({ start: { x: margin, y }, end: { x: pageWidth - margin, y }, thickness: 1, color: rgb(0.85, 0.85, 0.9) });
-      y -= 20;
-
-      for (const block of deduped) {
-        const f = block.isHeading ? boldFont : font;
-        const s = block.isHeading ? 13 : fontSize;
-        const lh = block.isHeading ? 20 : lineHeight;
-        const lines = wrapText(block.text, f, s, maxWidth);
-
-        if (block.isHeading) y -= 8;
-
-        for (const line of lines) {
-          if (y < margin + lh) {
-            page = pdf.addPage([pageWidth, pageHeight]);
-            y = pageHeight - margin;
-          }
-          page.drawText(line, { x: margin, y, font: f, size: s, color: rgb(0.15, 0.15, 0.15) });
-          y -= lh;
-        }
-        y -= 4;
-      }
-
-      const pdfBytes = await pdf.save();
-      downloadBlob(pdfBytes, outputName);
+      const doc = htmlToPrintDocument(html, fileName.replace(/\.html?$/i, '') || 'document');
+      setDocHtml(doc);
       logToolUsage('Webpage to PDF', '/webpage-to-pdf');
-      toast.success('Downloaded!');
     } catch (err) {
       console.error(err);
       toast.error('Conversion failed.');
@@ -110,6 +53,7 @@ const WebpageToPDF = () => {
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
+    e.target.value = '';
     if (!f) return;
     if (!/\.(html?|htm)$/i.test(f.name)) {
       toast.error('Please select an HTML file.');
@@ -121,7 +65,18 @@ const WebpageToPDF = () => {
     reader.readAsText(f);
   };
 
-  const reset = () => { setHtml(''); setFileName(''); };
+  const reset = () => { setHtml(''); setFileName(''); setDocHtml(null); };
+
+  if (docHtml) {
+    return (
+      <div className="mx-auto max-w-2xl space-y-4">
+        <PrintPdfPreview html={docHtml} />
+        <Button variant="outline" size="lg" className="w-full gap-2 rounded-xl" onClick={reset}>
+          <RotateCcw className="h-4 w-4" /> Convert Another
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -144,7 +99,7 @@ const WebpageToPDF = () => {
             onChange={(e) => setHtml(e.target.value)}
           />
           <div className="flex justify-center gap-3">
-            <Button onClick={() => triggerDownload()} disabled={!html || processing}>
+            <Button onClick={convert} disabled={!html || processing}>
               {processing ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Converting…</> : 'Convert to PDF'}
             </Button>
             {html && <Button variant="outline" onClick={reset}><RotateCcw className="mr-2 h-4 w-4" /> Clear</Button>}
@@ -163,7 +118,7 @@ const WebpageToPDF = () => {
             <div className="rounded-2xl border border-border bg-card p-8 text-center space-y-4">
               <p className="font-semibold text-foreground">{fileName}</p>
               <div className="flex justify-center gap-3">
-                <Button onClick={() => triggerDownload()} disabled={processing}>
+                <Button onClick={convert} disabled={processing}>
                   {processing ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Converting…</> : 'Convert to PDF'}
                 </Button>
                 <Button variant="outline" onClick={reset}><RotateCcw className="mr-2 h-4 w-4" /> Reset</Button>
@@ -172,31 +127,8 @@ const WebpageToPDF = () => {
           )}
         </div>
       )}
-      <ReviewDialog open={showReview} onSubmit={handleSubmit} onSkip={handleSkip} toolName="Webpage to PDF" />
     </div>
   );
 };
-
-function wrapText(text: string, font: any, size: number, maxWidth: number): string[] {
-  const words = text.split(/\s+/);
-  const lines: string[] = [];
-  let current = '';
-  for (const word of words) {
-    const test = current ? `${current} ${word}` : word;
-    try {
-      const width = font.widthOfTextAtSize(test, size);
-      if (width > maxWidth && current) {
-        lines.push(current);
-        current = word;
-      } else {
-        current = test;
-      }
-    } catch {
-      current = test;
-    }
-  }
-  if (current) lines.push(current);
-  return lines.length ? lines : [''];
-}
 
 export default WebpageToPDF;

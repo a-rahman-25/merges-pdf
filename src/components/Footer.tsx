@@ -72,7 +72,7 @@ const Footer = () => {
                 <Shield className="h-3.5 w-3.5" /> GDPR
               </div>
               <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Globe className="h-3.5 w-3.5" /> 150+ {t('stats.countries')}
+                <Globe className="h-3.5 w-3.5" /> 20 {t('stats.languages')}
               </div>
             </div>
             <a

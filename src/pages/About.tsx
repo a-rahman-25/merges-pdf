@@ -18,7 +18,7 @@ const timeline = [
   { year: '2024', title: 'The Problem', desc: 'Frustrated by PDF tools that uploaded files to servers, charged hidden fees, and plastered ads everywhere.' },
   { year: '2024', title: 'The Idea', desc: 'Modern browsers can process PDFs, convert images, and run AI — all without a server. Why not build PDF tools on that?' },
   { year: '2025', title: 'Launch', desc: 'MergesPDF launched with merge, split, and compress. All client-side. Response was overwhelming.' },
-  { year: '2026', title: 'Today', desc: '30+ tools, AI features, OCR, e-signatures — all still free, all still private. Used in 150+ countries.' },
+  { year: '2026', title: 'Today', desc: '30+ tools, AI features, OCR, e-signatures — all still free, all still private.' },
 ];
 
 const team = [

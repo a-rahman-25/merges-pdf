@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
-import { useRef, useEffect, useState, useCallback } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import {
   Upload, Cpu, Download, Shield, Zap, Globe, Lock, FileText,
-  ChevronRight, Star, ChevronLeft, Eye, Recycle,
+  ChevronRight, Star, Eye, Recycle,
   Sparkles, Search, Heart, ChevronDown, Brain, ArrowRightLeft,
 } from 'lucide-react';
 import SEOHead from '@/components/SEOHead';
@@ -41,16 +41,6 @@ const RevealSection = ({ children, className = '', delay = 0 }: { children: Reac
 
 /* ──────────────────────── data ──────────────────────── */
 
-const testimonialKeys = [
-  { nameKey: 'testimonial.1.name', roleKey: 'testimonial.1.role', quoteKey: 'testimonial.1.quote', rating: 5 },
-  { nameKey: 'testimonial.2.name', roleKey: 'testimonial.2.role', quoteKey: 'testimonial.2.quote', rating: 5 },
-  { nameKey: 'testimonial.3.name', roleKey: 'testimonial.3.role', quoteKey: 'testimonial.3.quote', rating: 5 },
-  { nameKey: 'testimonial.4.name', roleKey: 'testimonial.4.role', quoteKey: 'testimonial.4.quote', rating: 5 },
-  { nameKey: 'testimonial.5.name', roleKey: 'testimonial.5.role', quoteKey: 'testimonial.5.quote', rating: 5 },
-  { nameKey: 'testimonial.6.name', roleKey: 'testimonial.6.role', quoteKey: 'testimonial.6.quote', rating: 5 },
-  { nameKey: 'testimonial.7.name', roleKey: 'testimonial.7.role', quoteKey: 'testimonial.7.quote', rating: 5 },
-  { nameKey: 'testimonial.8.name', roleKey: 'testimonial.8.role', quoteKey: 'testimonial.8.quote', rating: 5 },
-];
 
 const faqKeys = [
   { qKey: 'home.faq.q1', aKey: 'home.faq.a1' },
@@ -87,10 +77,11 @@ function useCountUp(target: number, duration = 2000) {
   return { count, ref };
 }
 
-const statsConfig = [
-  { labelKey: 'stats.pdfs', value: 2847391, suffix: '+', icon: FileText },
-  { labelKey: 'stats.countries', value: 150, suffix: '+', icon: Globe },
-  { labelKey: 'stats.rating', value: 4.9, suffix: '★', icon: Star },
+// Only claims we can stand behind (no invented usage numbers or ratings)
+const statsConfig: { labelKey: string; value: number; suffix: string; icon: typeof FileText; text?: string }[] = [
+  { labelKey: 'stats.tools', value: allTools.length, suffix: '+', icon: FileText },
+  { labelKey: 'stats.languages', value: 20, suffix: '', icon: Globe },
+  { labelKey: 'stats.price', value: 0, suffix: '', icon: Star, text: '$0' },
   { labelKey: 'stats.uploads', value: 0, suffix: '', icon: Shield },
 ];
 
@@ -101,7 +92,7 @@ function StatItem({ stat }: { stat: typeof statsConfig[0] }) {
     <div ref={ref} className="text-center">
       <stat.icon className="mx-auto h-6 w-6 text-primary-foreground/70 mb-2" aria-hidden="true" />
       <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-primary-foreground tabular-nums">
-        {stat.value === 0 ? 'Zero' : count.toLocaleString()}{stat.suffix}
+        {stat.text ?? (stat.value === 0 ? t('stats.zero') : count.toLocaleString())}{stat.suffix}
       </div>
       <div className="text-xs sm:text-sm text-primary-foreground/70 mt-1">{t(stat.labelKey)}</div>
     </div>
@@ -111,13 +102,11 @@ function StatItem({ stat }: { stat: typeof statsConfig[0] }) {
 /* ──────────────────────── page ──────────────────────── */
 
 const Index = () => {
-  const [testimonialIdx, setTestimonialIdx] = useState(0);
   const [toolSearch, setToolSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState<'all' | 'pdftools' | 'converters' | 'aitools'>('all');
   const [favorites, setFavorites] = useState<string[]>(getFavorites());
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({ pdftools: true, converters: false, aitools: false });
   const recent = getRecent();
-  const visibleCount = 3;
 
   const toggleSection = (id: string) => {
     setOpenSections(prev => ({ ...prev, [id]: !prev[id] }));
@@ -132,9 +121,6 @@ const Index = () => {
     window.addEventListener('open-tool-section', handler);
     return () => window.removeEventListener('open-tool-section', handler);
   }, []);
-  const maxIdx = testimonialKeys.length - visibleCount;
-  const next = useCallback(() => setTestimonialIdx(i => Math.min(i + 1, maxIdx)), [maxIdx]);
-  const prev = useCallback(() => setTestimonialIdx(i => Math.max(i - 1, 0)), []);
   const { t } = useI18n();
 
   const handleToggleFav = (path: string, e: React.MouseEvent) => {
@@ -426,73 +412,7 @@ const Index = () => {
         </div>
       </section>
 
-      {/* ─── Testimonials ─── */}
-      <section className="py-16 sm:py-20" aria-labelledby="testimonials-title">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <RevealSection>
-            <h2 id="testimonials-title" className="text-center text-2xl sm:text-3xl font-bold text-foreground md:text-4xl">
-              {t('testimonials.title')}
-            </h2>
-            <p className="mx-auto mt-3 max-w-md text-center text-sm sm:text-base text-muted-foreground">
-              {t('testimonials.subtitle')}
-            </p>
-          </RevealSection>
-
-          <RevealSection delay={0.15}>
-            <div className="relative mt-10 sm:mt-12">
-              <div className="overflow-hidden">
-                <div
-                  className="flex transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
-                  style={{ transform: `translateX(-${testimonialIdx * (100 / visibleCount)}%)` }}
-                >
-                  {testimonialKeys.map((tk, i) => (
-                    <div key={i} className="w-full sm:w-1/3 flex-shrink-0 px-2 sm:px-3">
-                      <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 h-full">
-                        <div className="flex gap-0.5 mb-3" aria-label={`${tk.rating} out of 5 stars`}>
-                          {Array.from({ length: tk.rating }).map((_, s) => (
-                            <Star key={s} className="h-4 w-4 fill-tool-amber text-tool-amber" aria-hidden="true" />
-                          ))}
-                        </div>
-                        <p className="text-sm text-muted-foreground leading-relaxed">"{t(tk.quoteKey)}"</p>
-                        <div className="mt-4 flex items-center gap-3">
-                          <div className="flex h-9 w-9 items-center justify-center rounded-full gradient-bg text-sm font-bold text-primary-foreground" aria-hidden="true">
-                            {t(tk.nameKey).charAt(0)}
-                          </div>
-                          <div>
-                            <p className="text-sm font-semibold text-foreground">{t(tk.nameKey)}</p>
-                            <p className="text-xs text-muted-foreground">{t(tk.roleKey)}</p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div className="flex justify-center gap-2 mt-6">
-                <button
-                  onClick={prev}
-                  disabled={testimonialIdx === 0}
-                  aria-label="Previous testimonials"
-                  className="p-2.5 rounded-xl border border-border bg-card hover:bg-secondary disabled:opacity-30 transition-colors active:scale-[0.95]"
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                </button>
-                <button
-                  onClick={next}
-                  disabled={testimonialIdx >= maxIdx}
-                  aria-label="Next testimonials"
-                  className="p-2.5 rounded-xl border border-border bg-card hover:bg-secondary disabled:opacity-30 transition-colors active:scale-[0.95]"
-                >
-                  <ChevronRight className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-          </RevealSection>
-        </div>
-      </section>
-
-
-      {/* ─── Ad Unit: Between Testimonials & Trust Badges ─── */}
+      {/* ─── Ad Unit: before Trust Badges ─── */}
       <div className="py-6 sm:py-8 flex justify-center px-4 border-t border-border/60">
         <AdUnit format="auto" className="max-w-4xl w-full" />
       </div>
@@ -559,7 +479,7 @@ const Index = () => {
               {t('cta.title')}
             </h2>
             <p className="mt-4 text-sm sm:text-base text-primary-foreground/80">
-              {t('cta.subtitle')}
+              {t('cta.subtitle2')}
             </p>
             <Button asChild size="lg" variant="secondary" className="mt-8 rounded-2xl px-8 text-base font-bold h-14 active:scale-[0.97]">
               <Link to="/merge">
